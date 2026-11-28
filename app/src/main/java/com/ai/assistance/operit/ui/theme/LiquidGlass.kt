@@ -26,6 +26,15 @@ val LocalLiquidGlassBackdrop = compositionLocalOf<Backdrop?> { null }
 
 private const val LiquidGlassMinApi = Build.VERSION_CODES.TIRAMISU
 
+/**
+ * 玻璃效果的模糊半径上限。
+ *
+ * 每个玻璃面板都会对自己的区域做一次实时采样与模糊，聊天列表里每个气泡
+ * 都是一个面板。半径越大，采样核越大，滚动时越容易掉帧；12dp 已经足够
+ * 产生磨砂观感，再往上只是把 GPU 时间换成肉眼几乎看不出的差异。
+ */
+private val MaxGlassBlurRadius = 12.dp
+
 fun isLiquidGlassSupported(): Boolean = Build.VERSION.SDK_INT >= LiquidGlassMinApi
 
 @Composable
@@ -98,12 +107,14 @@ fun Modifier.liquidGlass(
         shape = { shape },
         effects = {
             vibrancy()
-            blur(blurRadius.toPx())
+            // 半径钳制 + 关闭色散：色散会对同一块区域再做多次通道采样，
+            // 是列表滚动掉帧的主要来源，去掉后观感几乎不变，开销显著下降。
+            blur(blurRadius.coerceAtMost(MaxGlassBlurRadius).toPx())
             if (enableLens) {
                 lens(
-                    refractionHeight = 12.dp.toPx(),
-                    refractionAmount = 18.dp.toPx(),
-                    chromaticAberration = true,
+                    refractionHeight = 8.dp.toPx(),
+                    refractionAmount = 12.dp.toPx(),
+                    chromaticAberration = false,
                 )
             }
         },

@@ -408,7 +408,7 @@ fun OperitTheme(content: @Composable () -> Unit) {
                                     .alpha(backgroundImageOpacity)
                                     .then(
                                         if (useBackgroundBlur) {
-                                            Modifier.blur(radius = backgroundBlurRadius.dp)
+                                            Modifier.blur(radius = backgroundBlurRadius.coerceAtMost(16f).dp)
                                         } else {
                                             Modifier
                                         },
