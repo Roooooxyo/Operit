@@ -23,6 +23,26 @@
 # 保留 Shizuku 相关类
 -keep class rikka.shizuku.** { *; }
 
+# --- R8 开启后必须保留的反射入口 ---
+# ObjectBox 的实体与生成的 Box/Cursor 通过类名反射访问
+-keep class io.objectbox.** { *; }
+-keep @io.objectbox.annotation.Entity class * { *; }
+-keep class **MyObjectBox { *; }
+-keepclassmembers class * {
+    @io.objectbox.annotation.* <fields>;
+}
+
+# WebView / JS 桥接方法依赖名字
+-keepclassmembers class * {
+    @android.webkit.JavascriptInterface <methods>;
+}
+
+# Kotlin 元数据用于反射读取函数与属性
+-keep class kotlin.Metadata { *; }
+
+# 保留泛型签名与注解，序列化与反射反推类型时需要
+-keepattributes Signature,InnerClasses,EnclosingMethod,*Annotation*
+
 # 保留 Shower 相关 Binder IPC 类型，确保与 shower-server.jar 的类名保持一致
 -keep class com.ai.assistance.shower.ShowerBinderContainer { *; }
 -keep class com.ai.assistance.shower.IShowerService { *; }

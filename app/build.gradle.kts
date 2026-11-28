@@ -422,8 +422,10 @@ android {
         val releaseSigningConfig = signingConfigs.findByName("release")
 
         release {
-            isMinifyEnabled = false
-            isShrinkResources = false
+            // 包体积与启动性能的最大单项收益：关闭 R8 时 dex 不做裁剪，
+            // 反射保留规则已在 proguard-rules.pro 里补齐。
+            isMinifyEnabled = true
+            isShrinkResources = true
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
@@ -447,8 +449,8 @@ android {
             resValue("string", "app_name", "Operit Clone")
         }
         create("nightly") {
-            isMinifyEnabled = false
-            isShrinkResources = false
+            isMinifyEnabled = true
+            isShrinkResources = true
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
