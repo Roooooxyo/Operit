@@ -713,7 +713,7 @@ object SystemToolPrompts {
     ): String {
         return applyToolVisibility(listOf(memoryTools), toolVisibility)
             .firstOrNull()
-            ?.toString()
+            ?.let { CompactToolPromptRenderer.renderCategory(it) }
             .orEmpty()
     }
 
@@ -722,7 +722,7 @@ object SystemToolPrompts {
     ): String {
         return applyToolVisibility(listOf(memoryToolsCn), toolVisibility)
             .firstOrNull()
-            ?.toString()
+            ?.let { CompactToolPromptRenderer.renderCategory(it) }
             .orEmpty()
     }
 
@@ -761,7 +761,8 @@ object SystemToolPrompts {
         if (availableTools.isEmpty()) {
             return ""
         }
-        return buildToolPromptCategories(availableTools).joinToString("\n\n") { it.toString() }
+        return buildToolPromptCategories(availableTools)
+            .joinToString("\n\n") { CompactToolPromptRenderer.renderCategory(it) }
     }
 
     private fun buildToolPromptCategories(
