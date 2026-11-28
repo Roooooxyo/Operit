@@ -205,6 +205,10 @@ class ChatServiceCore(
                     outputTokens,
                     windowSize
                 )
+                // 静态内核：一轮（含全部工具循环）真正结束后，才执行登记过的历史总结。
+                if (::messageCoordinationDelegate.isInitialized) {
+                    messageCoordinationDelegate.onTurnFinished(chatId)
+                }
             },
             getIsAutoReadEnabled = {
                 apiConfigDelegate.enableAutoRead.value

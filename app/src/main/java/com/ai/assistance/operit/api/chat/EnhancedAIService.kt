@@ -23,6 +23,7 @@ import com.ai.assistance.operit.core.chat.hooks.PromptTurnKind
 import com.ai.assistance.operit.core.chat.hooks.appendUserTurnIfMissing
 import com.ai.assistance.operit.core.chat.hooks.buildActivePromptHookMetadata
 import com.ai.assistance.operit.core.chat.hooks.mergeAdjacentTurns
+import com.ai.assistance.operit.core.chat.prompt.PrefixDriftMonitor
 import com.ai.assistance.operit.core.chat.hooks.toPromptTurns
 import com.ai.assistance.operit.core.chat.hooks.toRoleContentPairs
 import com.ai.assistance.operit.core.application.ActivityLifecycleManager
@@ -134,6 +135,7 @@ class EnhancedAIService private constructor(private val context: Context) {
         }
 
         fun releaseChatInstance(chatId: String) {
+            PrefixDriftMonitor.reset(chatId)
             val instance = CHAT_INSTANCES.remove(chatId) ?: return
             runCatching {
                 instance.cancelConversation()
@@ -1165,6 +1167,8 @@ class EnhancedAIService private constructor(private val context: Context) {
                         }
                     execContext.conversationHistory.clear()
                     execContext.conversationHistory.addAll(requestHistory)
+                    // 静态内核：请求前留存前缀指纹，下一轮比对历史是否只追加。
+                    PrefixDriftMonitor.observe(chatId, requestHistory)
                     AppLogger.d(
                         TAG,
                         "sendMessage requestHistory turns=${requestHistory.size} original=${ChatTrace.describe(message)} finalized=${ChatTrace.describe(finalProcessedInput)} lastUser=${ChatTrace.describe(requestHistory.lastOrNull { it.kind == PromptTurnKind.USER }?.content.orEmpty())}"
@@ -2372,6 +2376,7 @@ class EnhancedAIService private constructor(private val context: Context) {
 
         // Get current conversation history is now just the normalized context history
         val currentChatHistory = context.conversationHistory
+        PrefixDriftMonitor.observe(chatId, currentChatHistory)
 
         // executeInvocations 已按调用顺序输出最终 XML；这里复用同一份文本，不能再次输出。
         // 单独格式化或输出分段结果会让保存的历史与当前模型请求产生不同的工具结果。

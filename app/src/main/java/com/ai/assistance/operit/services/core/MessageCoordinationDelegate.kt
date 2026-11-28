@@ -90,6 +90,14 @@ class MessageCoordinationDelegate(
 
     // 保存总结任务的 Job 引用，用于取消
     private var summaryJob: Job? = null
+    // 静态内核：Token 超限时不立刻重建历史，先登记，等本轮响应结束后再统一总结。
+    private val pendingSummaryByChatId = ConcurrentHashMap<String, PendingSummaryRequest>()
+
+    private data class PendingSummaryRequest(
+        val roleCardId: String?,
+        val isGroupOrchestrationTurn: Boolean,
+        val groupParticipantNamesText: String?
+    )
     private var sendTriggeredSummaryJob: Job? = null
 
     // 保存当前的 promptFunctionType，用于自动继续时保持提示词一致性
@@ -1617,18 +1625,58 @@ class MessageCoordinationDelegate(
         isGroupOrchestrationTurn: Boolean,
         groupParticipantNamesText: String?
     ) {
-        AppLogger.d(TAG, "接收到Token超限信号，开始执行总结并继续...")
-        summaryJob = coroutineScope.launch {
-            summarizeHistory(
-                autoContinue = true,
-                chatIdOverride = chatId,
-                roleCardIdOverride = roleCardId,
-                isGroupChat = isGroupChatSession(chatId),
-                isGroupOrchestrationTurn = isGroupOrchestrationTurn,
-                groupParticipantNamesText = groupParticipantNamesText
-            )
-            summaryJob = null
+        // 静态内核：不在工具循环中途重建历史。一次多工具任务里如果每次超限都立刻总结，
+        // 前缀缓存会在同一轮内被反复清零；这里只登记意图，等本轮响应彻底结束后再执行。
+        val key = chatId ?: chatHistoryDelegate.currentChatId.value
+        if (key == null) {
+            AppLogger.w(TAG, "Token超限但无法定位会话，跳过总结登记")
+            return
         }
+        val registered =
+            pendingSummaryByChatId.putIfAbsent(
+                key,
+                PendingSummaryRequest(
+                    roleCardId = roleCardId,
+                    isGroupOrchestrationTurn = isGroupOrchestrationTurn,
+                    groupParticipantNamesText = groupParticipantNamesText
+                )
+            )
+        if (registered != null) {
+            AppLogger.d(TAG, "Token超限信号重复，已存在待总结登记 chatId=$key")
+            return
+        }
+        AppLogger.d(TAG, "Token超限：已登记待总结，等本轮结束后执行 chatId=$key")
+    }
+
+    /**
+     * 一轮响应（包含全部工具循环）真正结束后，执行登记过的总结。
+     *
+     * 放在这里而不是工具循环内部，是为了让一次任务只产生「一次」历史重建。
+     */
+    fun onTurnFinished(chatId: String?) {
+        val key = chatId ?: chatHistoryDelegate.currentChatId.value ?: return
+        val pending = pendingSummaryByChatId.remove(key) ?: return
+        if (summaryJob != null) {
+            pendingSummaryByChatId[key] = pending
+            AppLogger.d(TAG, "总结任务仍在运行，待本次完成后再处理 chatId=$key")
+            return
+        }
+        AppLogger.d(TAG, "本轮结束，开始执行登记的总结 chatId=$key")
+        summaryJob =
+            coroutineScope.launch {
+                try {
+                    summarizeHistory(
+                        autoContinue = true,
+                        chatIdOverride = key,
+                        roleCardIdOverride = pending.roleCardId,
+                        isGroupChat = isGroupChatSession(key),
+                        isGroupOrchestrationTurn = pending.isGroupOrchestrationTurn,
+                        groupParticipantNamesText = pending.groupParticipantNamesText
+                    )
+                } finally {
+                    summaryJob = null
+                }
+            }
     }
 
     private suspend fun cancelSummaryStreamingInternal() {

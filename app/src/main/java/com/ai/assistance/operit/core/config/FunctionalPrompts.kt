@@ -43,6 +43,7 @@ object FunctionalPrompts {
         - [信息点3：问题或创意的探索路径、验证结果与当前状态。]
         - [信息点4：影响后续决策的因素，如优先级、情绪基调、角色约束、外部依赖、时间节点。]
         - [信息点5+：补充其他必要细节，覆盖现实与虚构信息。每条至少两句：先述事实，再讲影响或后续计划。]
+        - [检索索引：至少给出 2 条可回查索引，格式为“索引关键词 | 大致轮次或时间范围 | 涉及的文件/工具/角色 | 一句话背景”。索引只保留用于定位的关键词，供需要时回查原始聊天记录，不要在此复述细节。]
 
         ============================
 
@@ -91,6 +92,7 @@ object FunctionalPrompts {
         - [Info point 3: exploration path, verification results, and current status.]
         - [Info point 4: factors affecting future decisions, such as priorities, emotional tone, role constraints, external dependencies, deadlines.]
         - [Info point 5+: any other necessary details covering both real and fictional information. Each point must have at least two sentences: state the fact, then explain its impact or next plan.]
+        - [Retrieval index: provide at least 2 lookup entries in the form "index keyword | approximate turn or time range | files/tools/roles involved | one-line background". Keep only locating keywords so the original chat can be found again; do not restate details here.]
 
         =======================================
 
