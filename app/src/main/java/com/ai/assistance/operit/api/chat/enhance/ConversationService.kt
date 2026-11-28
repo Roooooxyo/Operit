@@ -10,6 +10,7 @@ import com.ai.assistance.operit.core.chat.hooks.SummaryHookContext
 import com.ai.assistance.operit.core.chat.hooks.SummaryHookRegistry
 import com.ai.assistance.operit.core.chat.hooks.buildActivePromptHookMetadata
 import com.ai.assistance.operit.core.chat.hooks.toPromptTurns
+import com.ai.assistance.operit.core.chat.prompt.StaticChatKernel
 import com.ai.assistance.operit.core.config.SystemPromptConfig
 import com.ai.assistance.operit.core.tools.climode.ToolExposureMode
 import com.ai.assistance.operit.R
@@ -633,11 +634,20 @@ class ConversationService(
                     finalSystemPrompt,
                     aiName
                 )
+                // 静态内核：统一换行与尾随空白，避免同一语义在不同轮次产生不同字节，
+                // 同时把前缀指纹打进日志，命中率变化时可以直接对照定位。
+                val stableSystemPrompt =
+                    StaticChatKernel.canonicalize(finalSystemPromptWithReplacements)
+                AppLogger.d(
+                    "StaticChatKernel",
+                    "system prefix fingerprint=${StaticChatKernel.fingerprint(stableSystemPrompt)} " +
+                        "length=${stableSystemPrompt.length} kernel=${StaticChatKernel.KERNEL_VERSION}"
+                )
                 preparedHistory.add(
                     0,
                     PromptTurn(
                         kind = PromptTurnKind.SYSTEM,
-                        content = finalSystemPromptWithReplacements
+                        content = stableSystemPrompt
                     )
                 )
             }

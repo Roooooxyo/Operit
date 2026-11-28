@@ -98,6 +98,9 @@ object ProviderUsageNormalizer {
                     ?.optLong("cached_tokens", -1)
                     ?.takeIf { it >= 0 }
                 ?: usage.optLong("cached_tokens", -1).takeIf { it >= 0 }
+                // DeepSeek 把命中量放在顶层 prompt_cache_hit_tokens，
+                // 不读这里会让面板上的命中率恒为 0，看起来像缓存完全没生效。
+                ?: usage.optLong("prompt_cache_hit_tokens", -1).takeIf { it >= 0 }
         val cacheWrite =
             usage.optJSONObject("prompt_tokens_details")
                 ?.optLong("cache_creation_input_tokens", -1)

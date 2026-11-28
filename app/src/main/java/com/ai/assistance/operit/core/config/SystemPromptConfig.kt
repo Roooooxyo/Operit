@@ -4,6 +4,7 @@ import android.content.Context
 import android.os.Environment
 import com.ai.assistance.operit.core.chat.hooks.PromptHookContext
 import com.ai.assistance.operit.core.chat.hooks.PromptHookRegistry
+import com.ai.assistance.operit.core.chat.prompt.StaticChatKernel
 import com.ai.assistance.operit.core.tools.climode.CliToolModeSupport
 import com.ai.assistance.operit.core.tools.climode.ToolExposureMode
 import com.ai.assistance.operit.core.tools.packTool.PackageManager
@@ -163,9 +164,6 @@ PACKAGE SYSTEM
     val SYSTEM_PROMPT_TEMPLATE =
 """
 BEGIN_SELF_INTRODUCTION_SECTION
-
-WORKSPACE_GUIDELINES_SECTION
-
 TOOL_USAGE_GUIDELINES_SECTION
 
 PACKAGE_SYSTEM_GUIDELINES_SECTION
@@ -180,9 +178,6 @@ AVAILABLE_TOOLS_SECTION
     val SYSTEM_PROMPT_TEMPLATE_CN =
 """
 BEGIN_SELF_INTRODUCTION_SECTION
-
-WORKSPACE_GUIDELINES_SECTION
-
 TOOL_USAGE_GUIDELINES_SECTION
 
 PACKAGE_SYSTEM_GUIDELINES_SECTION
@@ -281,7 +276,9 @@ AVAILABLE_TOOLS_SECTION""".trimIndent()
           hookMetadata: Map<String, Any?> = emptyMap(),
           dispatchToolPromptComposeHooks: (PromptHookContext) -> PromptHookContext = PromptHookRegistry::dispatchToolPromptComposeHooks
   ): String {
-    val enabledPackages = packageManager.getEnabledPackageNames()
+    // 静态内核：包索引必须按名称排序。集合迭代顺序一旦随加载时序变化，
+    // 系统提示前部就会漂移，服务端前缀缓存全部失效。
+    val enabledPackages = packageManager.getEnabledPackageNames().sorted()
     val packageSystemVisible =
         toolExposureMode == ToolExposureMode.FULL && enableTools && (toolVisibility["use_package"] ?: true)
     val mcpServers = packageManager.getAvailableServerPackages().filterKeys { serverName ->
@@ -329,12 +326,12 @@ AVAILABLE_TOOLS_SECTION""".trimIndent()
       }
 
       // List available MCP servers as regular packages
-      for ((serverName, serverConfig) in mcpServers) {
+      for ((serverName, serverConfig) in mcpServers.toSortedMap()) {
         packagesSection.appendLine("- $serverName : ${serverConfig.description}")
       }
 
       // List available Skills as regular packages
-      for ((skillName, skill) in skillPackages) {
+      for ((skillName, skill) in skillPackages.toSortedMap()) {
         if (skill.description.isNotBlank()) {
           packagesSection.appendLine("- $skillName : ${skill.description}")
         } else {
@@ -380,7 +377,9 @@ AVAILABLE_TOOLS_SECTION""".trimIndent()
     // Build prompt with appropriate sections
     var prompt = templateToUse
         .replace("ACTIVE_PACKAGES_SECTION", if (enableTools) packagesSection.toString() else "")
-        .replace("WORKSPACE_GUIDELINES_SECTION", workspaceGuidelines)
+        // 静态内核：工作区上下文每轮都可能变化（路径、规则文件内容），
+        // 不放进模板前部，改在函数末尾以动态段追加，避免它污染前面的稳定前缀。
+        .replace("WORKSPACE_GUIDELINES_SECTION", "")
 
     // Determine the available tools string based on tool visibility and recognition capabilities.
     // 当使用Tool Call API时，不在系统提示词中包含工具描述（工具已通过API的tools字段发送）
@@ -459,14 +458,20 @@ AVAILABLE_TOOLS_SECTION""".trimIndent()
             .replace("TOOL_USAGE_GUIDELINES_SECTION", "")
             .replace("PACKAGE_SYSTEM_GUIDELINES_SECTION", "")
             .replace("AVAILABLE_TOOLS_SECTION", "")
-            .replace(workspaceGuidelines, "")
     }
 
 
     // Clean up multiple consecutive blank lines (replace 3+ newlines with 2)
     prompt = prompt.replace(Regex("\n{3,}"), "\n\n")
 
-    return prompt
+    // 静态内核：易变的工作区上下文固定追加在最后。模型看到的稳定前缀
+    // （系统模板 + 包索引 + 工具清单）不再受工作区路径和规则文件改动影响。
+    if (enableTools && workspaceGuidelines.isNotBlank()) {
+        prompt = prompt.trimEnd() + "\n\n" +
+            StaticChatKernel.wrapDynamicSection("workspace", workspaceGuidelines)
+    }
+
+return prompt
   }
   
   /**

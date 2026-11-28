@@ -237,7 +237,9 @@ object OpenAIResponsesPayloadAdapter {
             .coerceAtLeast(0L)
         val cachedInputTokens =
             (cachedDetails?.optLong("cached_tokens", -1)?.takeIf { it >= 0 }
-                ?: usage.optLong("cached_tokens", -1))
+                ?: usage.optLong("cached_tokens", -1).takeIf { it >= 0 }
+                // DeepSeek 的缓存命中量在顶层 prompt_cache_hit_tokens
+                ?: usage.optLong("prompt_cache_hit_tokens", -1))
                 .coerceAtLeast(0L)
         val actualInputTokens = (totalInputTokens - cachedInputTokens).coerceAtLeast(0L)
 
