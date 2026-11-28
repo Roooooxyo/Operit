@@ -43,6 +43,15 @@
 # 保留泛型签名与注解，序列化与反射反推类型时需要
 -keepattributes Signature,InnerClasses,EnclosingMethod,*Annotation*
 
+# --- 第三方库的可选依赖（R8 会因缺失类直接失败）---
+# PDFBox 的 JPEG2000 解码器是可插拔依赖，只有遇到 JPX 图像才会走到
+-dontwarn com.gemalto.jp2.**
+# JavaPoet 只在编译期生成代码，javax.lang.model 在 Android 上不存在
+-dontwarn javax.lang.model.**
+# Apache SSHD 的可选 JMX 与 EdDSA 实现，未被调用时不会加载
+-dontwarn javax.management.**
+-dontwarn net.i2p.crypto.eddsa.**
+
 # 保留 Shower 相关 Binder IPC 类型，确保与 shower-server.jar 的类名保持一致
 -keep class com.ai.assistance.shower.ShowerBinderContainer { *; }
 -keep class com.ai.assistance.shower.IShowerService { *; }
