@@ -43,6 +43,28 @@
 # 保留泛型签名与注解，序列化与反射反推类型时需要
 -keepattributes Signature,InnerClasses,EnclosingMethod,*Annotation*
 
+# --- JNI 按方法名回调，R8 改名后 native 侧会抛 NoSuchMethodError ---
+# QuickJS 宿主桥：C++ 用 GetMethodID 查找 onCall(String, String)String
+-keep interface com.ai.assistance.operit.core.tools.javascript.QuickJsNativeRuntime$HostBridge { *; }
+-keep class com.ai.assistance.operit.core.tools.javascript.QuickJsNativeHostDispatcher { *; }
+-keepclassmembers class * implements com.ai.assistance.operit.core.tools.javascript.QuickJsNativeRuntime$HostBridge {
+    public java.lang.String onCall(java.lang.String, java.lang.String);
+}
+
+# 本地大模型：C++ 按名字回调 onToken / onAudioData
+-keep interface com.ai.assistance.llama.LlamaNative$GenerationCallback { *; }
+-keepclassmembers class * implements com.ai.assistance.llama.LlamaNative$GenerationCallback {
+    public boolean onToken(java.lang.String);
+}
+-keep interface com.ai.assistance.mnn.MNNLlmNative$GenerationCallback { *; }
+-keep interface com.ai.assistance.mnn.MNNLlmNative$AudioDataCallback { *; }
+-keepclassmembers class * implements com.ai.assistance.mnn.MNNLlmNative$GenerationCallback {
+    public boolean onToken(java.lang.String);
+}
+-keepclassmembers class * implements com.ai.assistance.mnn.MNNLlmNative$AudioDataCallback {
+    public boolean onAudioData(float[], boolean);
+}
+
 # --- 第三方库的可选依赖（R8 会因缺失类直接失败）---
 # PDFBox 的 JPEG2000 解码器是可插拔依赖，只有遇到 JPX 图像才会走到
 -dontwarn com.gemalto.jp2.**
