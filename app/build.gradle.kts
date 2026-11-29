@@ -530,6 +530,9 @@ val signRotatedReleaseApk by tasks.registering {
     description = "Signs the Release APK with the legacy V2 signer and rotated V3 signer."
     group = "distribution"
     dependsOn("packageRelease")
+    // 该任务在 execution time 调用 Project.exec 启动 apksigner，与配置缓存不兼容。
+    // 显式声明后 Gradle 会把它排除在配置缓存之外，而不是在 Gradle 10 上直接失败。
+    notCompatibleWithConfigurationCache("runs apksigner through project.exec at execution time")
     doLast {
         signApkWithRotation(
             project.layout.buildDirectory
@@ -544,6 +547,8 @@ val signRotatedNightlyApk by tasks.registering {
     description = "Signs the Nightly APK with the legacy V2 signer and rotated V3 signer."
     group = "distribution"
     dependsOn("packageNightly")
+    // 原因同 signRotatedReleaseApk：execution time 使用 project.exec。
+    notCompatibleWithConfigurationCache("runs apksigner through project.exec at execution time")
     doLast {
         signApkWithRotation(
             project.layout.buildDirectory
