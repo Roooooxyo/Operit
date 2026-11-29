@@ -219,7 +219,11 @@ jobs:
             *) echo "Unsupported workflow event: $EVENT_NAME" >&2; exit 2 ;;
           esac
           chmod +x ./gradlew
-          ./gradlew "$gradle_task" --stacktrace --no-daemon
+          # CI 没有轮换签名所需的 keystore 与密码环境变量，签名由发布流水线
+          # 单独执行；这里排除两个签名任务，否则构建会在最后一步因缺少凭据失败。
+          ./gradlew "$gradle_task" --stacktrace --no-daemon \
+            -x :app:signRotatedReleaseApk \
+            -x :app:signRotatedNightlyApk
 
       - name: Upload Android reports
         if: always()
