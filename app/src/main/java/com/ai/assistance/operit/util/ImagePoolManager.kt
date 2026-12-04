@@ -57,6 +57,22 @@ object ImagePoolManager {
             }
         }
 
+    /**
+     * 内存池的 base64 字符总量上限。
+     *
+     * 只按张数限制是不够的：池里每一条都是完整的 base64 字符串，base64 比原始字节大三分之一，
+     * 一张大图就能有十几兆字符，20 张足以把 Java 堆吃满。真机实测图片池与 Coil 缓存
+     * 合计能占到上百兆，正是这条路径。这里加一道按字符数的硬门槛，
+     * 超过就淘汰最旧的那张（磁盘副本仍在，需要时按 id 重新加载）。
+     */
+    var maxPoolChars = 48L * 1024 * 1024
+        set(value) {
+            if (value > 0) {
+                field = value
+                AppLogger.d(TAG, "池子字符上限已更新为: $value")
+            }
+        }
+
     private var cacheDir: File? = null
     private var hasResetCacheOnInitialize = false
 
@@ -83,9 +99,14 @@ object ImagePoolManager {
     private val imagePool =
         object : LinkedHashMap<String, ImageData>(16, 0.75f, true) {
             override fun removeEldestEntry(eldest: Map.Entry<String, ImageData>?): Boolean {
-                val shouldRemove = size > maxPoolSize
+                val overCount = size > maxPoolSize
+                val overChars = entries.sumOf { it.value.base64.length.toLong() } > maxPoolChars
+                val shouldRemove = overCount || overChars
                 if (shouldRemove && eldest != null) {
-                    AppLogger.d(TAG, "池子已满，移除最旧的图片: ${eldest.key}")
+                    AppLogger.d(
+                        TAG,
+                        "池子已满（数量超限=$overCount, 字符超限=$overChars），移除最旧的图片: ${eldest.key}"
+                    )
                     deleteFromDisk(eldest.key)
                 }
                 return shouldRemove
