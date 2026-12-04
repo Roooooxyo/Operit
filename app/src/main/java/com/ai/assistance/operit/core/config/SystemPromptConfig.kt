@@ -357,22 +357,9 @@ AVAILABLE_TOOLS_SECTION""".trimIndent()
     } else {
         if (useEnglish) SYSTEM_PROMPT_TEMPLATE else SYSTEM_PROMPT_TEMPLATE_CN
     }
-    val workspaceRuleFile =
-        WorkspaceRuleFileReader.readWorkspaceRootRuleFile(
-            context = context,
-            workspacePath = workspacePath,
-            workspaceEnv = workspaceEnv
-        )
-
-    // Generate workspace guidelines
-    val workspaceGuidelines = getWorkspaceGuidelines(
-        context = context,
-        workspacePath = workspacePath,
-        workspaceEnv = workspaceEnv,
-        useEnglish = useEnglish,
-        workspaceRuleFileName = workspaceRuleFile?.name,
-        workspaceRuleFileContent = workspaceRuleFile?.content.orEmpty()
-    )
+    // 静态内核：工作区上下文（路径、环境、规则文件全文）属于每轮可变状态，
+        // 不再进入系统提示本身，由调用方通过 buildWorkspaceContextSection 取到后
+        // 追加在稳定前缀之后。
 
     // Build prompt with appropriate sections
     var prompt = templateToUse
@@ -464,14 +451,40 @@ AVAILABLE_TOOLS_SECTION""".trimIndent()
     // Clean up multiple consecutive blank lines (replace 3+ newlines with 2)
     prompt = prompt.replace(Regex("\n{3,}"), "\n\n")
 
-    // 静态内核：易变的工作区上下文固定追加在最后。模型看到的稳定前缀
-    // （系统模板 + 包索引 + 工具清单）不再受工作区路径和规则文件改动影响。
-    if (enableTools && workspaceGuidelines.isNotBlank()) {
-        prompt = prompt.trimEnd() + "\n\n" +
-            StaticChatKernel.wrapDynamicSection("workspace", workspaceGuidelines)
-    }
-
 return prompt
+  }
+
+  /**
+   * 构建工作区上下文动态段。
+   *
+   * 工作区路径、执行环境与规则文件内容都属于每轮可能变化的状态，一旦放进系统提示，
+   * 它们之后的所有内容（包索引、工具清单、整段历史）都会失去前缀缓存。
+   */
+  suspend fun buildWorkspaceContextSection(
+      context: Context,
+      workspacePath: String?,
+      workspaceEnv: String?,
+      useEnglish: Boolean
+  ): String {
+      if (workspacePath.isNullOrBlank()) {
+          return ""
+      }
+      val ruleFile =
+          WorkspaceRuleFileReader.readWorkspaceRootRuleFile(
+              context = context,
+              workspacePath = workspacePath,
+              workspaceEnv = workspaceEnv
+          )
+      val guidelines =
+          getWorkspaceGuidelines(
+              context = context,
+              workspacePath = workspacePath,
+              workspaceEnv = workspaceEnv,
+              useEnglish = useEnglish,
+              workspaceRuleFileName = ruleFile?.name,
+              workspaceRuleFileContent = ruleFile?.content.orEmpty()
+          )
+      return StaticChatKernel.wrapDynamicSection("workspace", guidelines)
   }
   
   /**

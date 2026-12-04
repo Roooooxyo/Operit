@@ -66,6 +66,9 @@ class ConversationService(
     companion object {
         private const val TAG = "ConversationService"
         private const val APPLY_FILE_TOOL_NAME = "apply_file"
+
+        /** 动态上下文的标记名，用于与普通 user 回合区分，避免被相邻合并改写。 */
+        private const val SESSION_CONTEXT_TOOL_NAME = "session_context"
         private val fileRequestContentRegex = Regex(
             """<file-request-content\b[^>]*><!\[CDATA\[(.*?)\]\]></file-request-content>""",
             setOf(RegexOption.IGNORE_CASE, RegexOption.DOT_MATCHES_ALL)
@@ -511,6 +514,8 @@ class ConversationService(
             )
         val effectiveChatHistory = beforeContext.chatHistory
         val preparedHistory = mutableListOf<PromptTurn>()
+        // 静态内核：本轮易变上下文（工作区、记忆画像），在历史末尾统一追加。
+        var dynamicSections: List<String> = emptyList()
         var resolvedUseEnglish: Boolean? = null
         conversationMutex.withLock {
             // Add system prompt if not already present
@@ -621,12 +626,29 @@ class ConversationService(
                         append("\n</assistant_role>")
                     }
                     append(waifuRulesText)
-                    if (!disableUserPreferenceDescription && userProfileMarkdown.isNotEmpty()) {
-                        append("\n\n<user_profile source=\"memory-space/$effectiveMemorySpaceId/user.md\">\n")
-                        append(userProfileMarkdown)
-                        append("\n</user_profile>")
-                    }
                 }
+
+                // 静态内核：记忆画像与工作区上下文属于每轮可变状态，
+                // 统一放进末尾的动态段，避免记忆更新一次就换掉整段前缀。
+                dynamicSections =
+                    buildList {
+                        add(
+                            if (enableTools) {
+                                SystemPromptConfig.buildWorkspaceContextSection(
+                                    context = context,
+                                    workspacePath = workspacePath,
+                                    workspaceEnv = workspaceEnv,
+                                    useEnglish = useEnglish
+                                )
+                            } else {
+                                // 关闭工具时不再注入工作区路径约定，与旧行为一致。
+                                ""
+                            }
+                        )
+                        if (!disableUserPreferenceDescription && userProfileMarkdown.isNotEmpty()) {
+                            add(StaticChatKernel.wrapDynamicSection("user_profile", userProfileMarkdown))
+                        }
+                    }.filter { it.isNotBlank() }
 
                 // 替换提示词中的占位符
                 val aiName = activeCard?.name ?: context.getString(R.string.app_name)
@@ -673,6 +695,21 @@ class ConversationService(
                     // Add typed turns as is
                     preparedHistory.add(message)
                 }
+            }
+
+            // 静态内核：把本轮易变上下文放在历史末尾，也就是最新用户消息之前。
+            // 它每轮都可能变化，但只影响自身及其之后的一小段，前面的历史仍然整段命中缓存。
+            // toolName 用于与普通 user 回合区分，避免被相邻合并逻辑改写。
+            if (dynamicSections.isNotEmpty() &&
+                preparedHistory.none { it.toolName == SESSION_CONTEXT_TOOL_NAME }
+            ) {
+                preparedHistory.add(
+                    PromptTurn(
+                        kind = PromptTurnKind.USER,
+                        content = dynamicSections.joinToString("\n\n"),
+                        toolName = SESSION_CONTEXT_TOOL_NAME
+                    )
+                )
             }
         }
         val afterContext =
