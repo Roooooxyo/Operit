@@ -11,6 +11,7 @@ import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.BlendMode
@@ -18,6 +19,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.TileMode
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import kotlinx.coroutines.flow.collectLatest
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.pow
@@ -113,12 +115,15 @@ class ParticleSystem(count: Int) {
         }
 
         // 粒子运动循环
+        // 只在粒子可见时逐帧推进。原来的写法是 while(true) + withFrameNanos 里再做
+        // 可见性判断：即使 visibility 为 0，withFrameNanos 依然每帧唤醒主线程并触发
+        // 一次快照提交，悬浮球常驻时等于整机常年多一份 60Hz 的空转唤醒。
+        // 现在以可见性为驱动源，隐藏时循环直接结束，不再占用帧回调。
         LaunchedEffect(Unit) {
-            while (true) {
-                withFrameNanos { _ ->
-                    if (visibility.value > 0f) {
-                        updateParticles()
-                    }
+            snapshotFlow { visibility.value > 0f }.collectLatest { visible ->
+                if (!visible) return@collectLatest
+                while (visibility.value > 0f) {
+                    withFrameNanos { updateParticles() }
                 }
             }
         }
