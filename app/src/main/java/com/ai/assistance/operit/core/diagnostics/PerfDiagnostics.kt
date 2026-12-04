@@ -115,7 +115,7 @@ object PerfDiagnostics {
             }
                 .getOrNull()
                 ?: return -1L
-        return loader.memoryCache?.size ?: 0L
+        return (loader.memoryCache?.size ?: 0).toLong()
     }
 
     /**
