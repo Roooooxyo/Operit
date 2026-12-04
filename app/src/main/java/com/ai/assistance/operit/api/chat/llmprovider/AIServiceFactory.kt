@@ -200,9 +200,13 @@ internal object SharedHttpClient {
             OkHttpClient.Builder()
                 // Increase the connection timeout to handle slow networks better.
                 .connectTimeout(60, TimeUnit.SECONDS)
-                // Set long read/write timeouts for streaming responses.
-                .readTimeout(1000, TimeUnit.SECONDS)
-                .writeTimeout(1000, TimeUnit.SECONDS)
+                // 流式响应需要较长的读超时，但原来的 1000 秒等于没有上限：
+                // 服务端不吐字节时 OkHttp 要等 16 分钟才抛 IO 异常，期间界面
+                // 一直停在“处理中”，用户只能杀后台重进。收紧为 5 分钟无字节即失败，
+                // 并给整次请求加 15 分钟硬上限，避免协程永久挂起。
+                .readTimeout(300, TimeUnit.SECONDS)
+                .writeTimeout(300, TimeUnit.SECONDS)
+                .callTimeout(900, TimeUnit.SECONDS)
                 .eventListenerFactory(LlmNetworkEventListenerFactory)
                 // Use a connection pool to reuse connections, improving latency and reducing resource usage.
                 // Increased idle connections to 10 from the default of 5.

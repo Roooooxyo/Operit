@@ -145,3 +145,13 @@
 # Reactor BlockHound integration with Netty
 -dontwarn reactor.blockhound.integration.BlockHoundIntegration
 -dontwarn io.netty.util.internal.Hidden$NettyBlockHoundIntegration
+
+# 语音识别 / 语音合成：sherpa 的 JNI 用类名与字段名直接访问 Java 侧配置对象
+# （libsherpa-mnn-jni.so 里硬编码了 Lcom/k2fsa/sherpa/mnn/OnlineModelConfig; 以及
+#  model、encoder、decoder、joiner、paraformer、transducer、tokens、featureDim 这些字段名）。
+# R8 一旦重命名这些类或字段，点击语音模式就会在 native 初始化时抛
+# NoSuchFieldError / NoSuchMethodError 而闪退。整包按名字保留，不做裁剪。
+-keep class com.k2fsa.sherpa.mnn.** { *; }
+-keep class com.k2fsa.sherpa.ncnn.** { *; }
+-keepclasseswithmembernames class com.k2fsa.sherpa.mnn.** { native <methods>; }
+-keepclasseswithmembernames class com.k2fsa.sherpa.ncnn.** { native <methods>; }
