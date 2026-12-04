@@ -221,7 +221,14 @@ jobs:
           chmod +x ./gradlew
           # CI 没有轮换签名所需的 keystore 与密码环境变量，签名由发布流水线
           # 单独执行；这里排除两个签名任务，否则构建会在最后一步因缺少凭据失败。
-          ./gradlew "$gradle_task" --stacktrace --no-daemon \
+          # 非发布任务（调试包）不打包 61MB 的 Ubuntu rootfs，缩短迭代构建时间；
+          # 发布任务（nightly / bundleRelease / clone）保持完整，终端开箱可用。
+          extra_props=""
+          case "$gradle_task" in
+            *Nightly*|*bundleRelease*|*Clone*) ;;
+            *) extra_props="-Poperit.bundleUbuntuRootfs=false" ;;
+          esac
+          ./gradlew "$gradle_task" --stacktrace --no-daemon $extra_props \
             -x :app:signRotatedReleaseApk \
             -x :app:signRotatedNightlyApk
 

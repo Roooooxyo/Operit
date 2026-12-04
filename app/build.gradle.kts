@@ -351,13 +351,20 @@ val syncSttModelAssets by tasks.registering {
     }
 }
 
+// 发布包自带 proot 的 Ubuntu rootfs；本地调试包默认不含，
+// 免得每次改代码都重新打包 61MB。用 -Poperit.bundleUbuntuRootfs=true 可强制包含。
+val bundleUbuntuRootfs =
+    (providers.gradleProperty("operit.bundleUbuntuRootfs").orNull ?: "true").toBoolean()
+
 val syncMainAssets by tasks.registering(Sync::class) {
     description = "Assembles application assets with verified generated STT model files."
     group = "build setup"
     dependsOn(syncSttModelAssets)
-
     from("src/main/assets") {
         exclude("models/**")
+        if (!bundleUbuntuRootfs) {
+            exclude("ubuntu-*.tar.xz")
+        }
     }
     from(generatedSttModelAssetsDir)
     into(generatedMainAssetsDir)
