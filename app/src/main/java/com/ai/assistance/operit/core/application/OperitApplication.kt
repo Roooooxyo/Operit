@@ -28,6 +28,7 @@ import com.ai.assistance.operit.plugins.lifecycle.AppLifecycleEvent
 import com.ai.assistance.operit.plugins.lifecycle.AppLifecycleHookParams
 import com.ai.assistance.operit.plugins.lifecycle.AppLifecycleHookPluginRegistry
 import com.ai.assistance.operit.core.config.SystemPromptConfig
+import com.ai.assistance.operit.core.diagnostics.PerfDiagnostics
 import com.ai.assistance.operit.core.tools.AIToolHandler
 import com.ai.assistance.operit.core.tools.system.AndroidShellExecutor
 import com.ai.assistance.operit.core.tools.system.Terminal
@@ -392,6 +393,11 @@ class OperitApplication : Application(), ImageLoaderFactory, WorkConfiguration.P
         
         val totalTime = System.currentTimeMillis() - startTime
         AppLogger.d(TAG, "【启动计时】应用启动全部完成 - 总耗时: ${totalTime}ms")
+
+        // 轻量性能遥测：每两分钟在 IO 线程记一条 PERF 日志（内存/线程/smaps/图片缓存）。
+        // 只采样、不干预，用来把"吃内存吃 CPU"变成可对比的数字。
+        runCatching { PerfDiagnostics.start() }
+            .onFailure { AppLogger.w(TAG, "性能遥测启动失败: ${it.message}") }
     }
 
     /**
