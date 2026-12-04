@@ -290,17 +290,24 @@ val sttModelAssetsManifestFile = layout.projectDirectory.file("config/stt-model-
 val generatedSttModelAssetsDir = layout.buildDirectory.dir("generated/stt-model-assets")
 val generatedMainAssetsDir = layout.buildDirectory.dir("generated/main-assets")
 
+// 默认不把 sherpa-ncnn 权重（约 135MB）打进 APK。
+// 它在应用内首次使用本地识别时按 manifest 里的 URL 下载并校验哈希，落到 filesDir。
+// 需要内置完整模型时显式传 -Poperit.bundleNcnnSttModels=true。
+val bundleNcnnSttModels =
+    (providers.gradleProperty("operit.bundleNcnnSttModels").orNull ?: "false").toBoolean()
+
 val syncSttModelAssets by tasks.registering {
     description = "Downloads and verifies generated assets for local STT recognition."
     group = "build setup"
-
     inputs.file(sttModelAssetsManifestFile)
     outputs.dir(generatedSttModelAssetsDir)
     outputs.upToDateWhen { false }
-
     doLast {
         val manifestFile = sttModelAssetsManifestFile.asFile
-        val assets = parseSttModelAssetManifest(manifestFile)
+        val assets =
+            parseSttModelAssetManifest(manifestFile).filter { asset ->
+                bundleNcnnSttModels || !asset.targetPath.startsWith("models/sherpa-ncnn-")
+            }
         val outputRoot = generatedSttModelAssetsDir.get().asFile
         outputRoot.mkdirs()
 

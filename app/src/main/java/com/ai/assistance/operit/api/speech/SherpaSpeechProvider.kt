@@ -7,11 +7,13 @@ import android.media.AudioRecord
 import android.media.MediaRecorder
 import com.ai.assistance.operit.util.AppLogger
 import com.ai.assistance.operit.util.OperitPaths
+import com.ai.assistance.operit.util.SttModelInstaller
 import com.k2fsa.sherpa.ncnn.*
 import com.ai.assistance.operit.api.speech.SpeechPrerollStore
 import java.io.File
 import com.ai.assistance.operit.util.AssetCopyUtils
 import java.io.IOException
+import java.util.concurrent.atomic.AtomicBoolean
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -43,6 +45,7 @@ class SherpaSpeechProvider(private val context: Context) : SpeechService {
     private var audioRecord: AudioRecord? = null
     private var recordingJob: Job? = null
     private val scope = CoroutineScope(Dispatchers.Default)
+    private val modelDownloadInFlight = AtomicBoolean(false)
 
     private fun clearAndReleaseAudioRecord() {
         val record = audioRecord
@@ -127,23 +130,65 @@ class SherpaSpeechProvider(private val context: Context) : SpeechService {
     }
 
     private fun createRecognizer() {
-        val localModelDir: File
-        try {
-            val modelDirName = "sherpa-ncnn-streaming-zipformer-bilingual-zh-en-2023-02-13"
-            val assetModelDir = "models/$modelDirName"
-            val targetDir = File(OperitPaths.sherpaNcnnModelsDir(context), modelDirName)
-            localModelDir = AssetCopyUtils.copyAssetDirRecursive(
-                context,
-                assetModelDir,
-                targetDir
-            )
-        } catch (e: IOException) {
-            AppLogger.e(TAG, "Failed to copy model assets.", e)
-            _recognitionState.value = SpeechService.RecognitionState.ERROR
-            _recognitionError.value =
-                    SpeechService.RecognitionError(-1, "Failed to prepare model files.")
+        // 135MB 的 ncnn 权重不再内置在 APK 里。首次使用时在这里按清单下载，
+        // 下载完成后再走一次正常初始化流程；失败则停在 ERROR，不静默降级。
+        if (!SttModelInstaller.isInstalled(context)) {
+            if (modelDownloadInFlight.compareAndSet(false, true)) {
+                _recognitionState.value = SpeechService.RecognitionState.PREPARING
+                scope.launch {
+                    val result =
+                            SttModelInstaller.install(context) { progress ->
+                                AppLogger.d(
+                                        TAG,
+                                        "STT 模型下载中 ${progress.percent}% " +
+                                                "(${progress.downloadedBytes}/${progress.totalBytes})"
+                                )
+                            }
+                    modelDownloadInFlight.set(false)
+                    result.fold(
+                            onSuccess = { createRecognizer() },
+                            onFailure = { error ->
+                                AppLogger.e(TAG, "STT 模型安装失败", error)
+                                _recognitionState.value = SpeechService.RecognitionState.ERROR
+                                _recognitionError.value =
+                                        SpeechService.RecognitionError(
+                                                -1,
+                                                "本地识别模型下载失败：${error.message}"
+                                        )
+                            }
+                    )
+                }
+            }
             return
         }
+        val localModelDir: File
+            try {
+                val modelDirName = "sherpa-ncnn-streaming-zipformer-bilingual-zh-en-2023-02-13"
+                val assetModelDir = "models/$modelDirName"
+                val targetDir = File(OperitPaths.sherpaNcnnModelsDir(context), modelDirName)
+                // 模型有两种来源：内置 assets（构建时传 -Poperit.bundleNcnnSttModels=true），
+                // 或由 SttModelInstaller 按需下载到 filesDir。已经就位时直接使用，
+                // 不再重复拷贝 135MB。
+                localModelDir =
+                        when {
+                            SttModelInstaller.isModelDirReady(context, modelDirName) -> targetDir
+                            else ->
+                                    AssetCopyUtils.copyAssetDirRecursive(
+                                            context,
+                                            assetModelDir,
+                                            targetDir
+                                    )
+                        }
+            } catch (e: IOException) {
+                AppLogger.e(TAG, "Local STT model is not installed.", e)
+                _recognitionState.value = SpeechService.RecognitionState.ERROR
+                _recognitionError.value =
+                        SpeechService.RecognitionError(
+                                -1,
+                                "本地识别模型未安装，请在语音设置中下载后重试。"
+                        )
+                return
+            }
 
         val featConfig = getFeatureExtractorConfig(sampleRate = 16000.0f, featureDim = 80)
 
