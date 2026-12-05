@@ -1588,6 +1588,122 @@ fun getJsToolsDefinition(): String {
                 // 列出所有角色卡
                 listCharacterCards: () => toolCall("list_character_cards", {})
             }),
+            // 宿主 API（ToolPkg 1.3.0）：文件、存储、网络、系统
+            Host: {
+                Fs: __operitToolPkgApi.namespace("Tools.Host.Fs", {
+                    readText: __operitToolPkgApi.method().since("1.3.0", function(path, maxBytes) {
+                        return NativeInterface.hostFsReadText(String(path == null ? "" : path), Number(maxBytes) || 0);
+                    }),
+                    writeText: __operitToolPkgApi.method().since("1.3.0", function(path, text, append) {
+                        return NativeInterface.hostFsWriteText(String(path == null ? "" : path), String(text == null ? "" : text), Boolean(append));
+                    }),
+                    readBase64: __operitToolPkgApi.method().since("1.3.0", function(path, maxBytes) {
+                        return NativeInterface.hostFsReadBase64(String(path == null ? "" : path), Number(maxBytes) || 0);
+                    }),
+                    writeBase64: __operitToolPkgApi.method().since("1.3.0", function(path, base64) {
+                        return NativeInterface.hostFsWriteBase64(String(path == null ? "" : path), String(base64 == null ? "" : base64));
+                    }),
+                    exists: __operitToolPkgApi.method().since("1.3.0", function(path) {
+                        return NativeInterface.hostFsExists(String(path == null ? "" : path));
+                    }),
+                    stat: __operitToolPkgApi.method().since("1.3.0", function(path) {
+                        return NativeInterface.hostFsStat(String(path == null ? "" : path));
+                    }),
+                    list: __operitToolPkgApi.method().since("1.3.0", function(path, recursive, maxEntries) {
+                        return NativeInterface.hostFsList(String(path == null ? "" : path), Boolean(recursive), Number(maxEntries) || 0);
+                    }),
+                    mkdir: __operitToolPkgApi.method().since("1.3.0", function(path) {
+                        return NativeInterface.hostFsMkdir(String(path == null ? "" : path));
+                    }),
+                    delete: __operitToolPkgApi.method().since("1.3.0", function(path, recursive) {
+                        return NativeInterface.hostFsDelete(String(path == null ? "" : path), Boolean(recursive));
+                    }),
+                    move: __operitToolPkgApi.method().since("1.3.0", function(from, to) {
+                        return NativeInterface.hostFsMove(String(from == null ? "" : from), String(to == null ? "" : to));
+                    }),
+                    copy: __operitToolPkgApi.method().since("1.3.0", function(from, to) {
+                        return NativeInterface.hostFsCopy(String(from == null ? "" : from), String(to == null ? "" : to));
+                    }),
+                    hash: __operitToolPkgApi.method().since("1.3.0", function(path, algorithm) {
+                        return NativeInterface.hostFsHash(String(path == null ? "" : path), String(algorithm == null ? "" : algorithm));
+                    }),
+                    zip: __operitToolPkgApi.method().since("1.3.0", function(sourcePath, zipPath) {
+                        return NativeInterface.hostFsZip(String(sourcePath == null ? "" : sourcePath), String(zipPath == null ? "" : zipPath));
+                    }),
+                    unzip: __operitToolPkgApi.method().since("1.3.0", function(zipPath, destinationDir) {
+                        return NativeInterface.hostFsUnzip(String(zipPath == null ? "" : zipPath), String(destinationDir == null ? "" : destinationDir));
+                    }),
+                }),
+                Prefs: __operitToolPkgApi.namespace("Tools.Host.Prefs", {
+                    get: __operitToolPkgApi.method().since("1.3.0", function(namespace, key) {
+                        return NativeInterface.hostPrefsGet(String(namespace == null ? "" : namespace), String(key == null ? "" : key));
+                    }),
+                    set: __operitToolPkgApi.method().since("1.3.0", function(namespace, key, value) {
+                        return NativeInterface.hostPrefsSet(String(namespace == null ? "" : namespace), String(key == null ? "" : key), String(value == null ? "" : value));
+                    }),
+                    remove: __operitToolPkgApi.method().since("1.3.0", function(namespace, key) {
+                        return NativeInterface.hostPrefsRemove(String(namespace == null ? "" : namespace), String(key == null ? "" : key));
+                    }),
+                    keys: __operitToolPkgApi.method().since("1.3.0", function(namespace) {
+                        return NativeInterface.hostPrefsKeys(String(namespace == null ? "" : namespace));
+                    }),
+                    clear: __operitToolPkgApi.method().since("1.3.0", function(namespace) {
+                        return NativeInterface.hostPrefsClear(String(namespace == null ? "" : namespace));
+                    }),
+                }),
+                Net: __operitToolPkgApi.namespace("Tools.Host.Net", {
+                    request: __operitToolPkgApi.method().since("1.3.0", function(method, url, headers, body, timeoutMs, maxBytes) {
+                        return NativeInterface.hostNetRequest(String(method == null ? "GET" : method), String(url == null ? "" : url), typeof headers === "string" ? headers : JSON.stringify(headers || {}), String(body == null ? "" : body), Number(timeoutMs) || 0, Number(maxBytes) || 0);
+                    }),
+                    download: __operitToolPkgApi.method().since("1.3.0", function(url, path, timeoutMs) {
+                        return NativeInterface.hostNetDownload(String(url == null ? "" : url), String(path == null ? "" : path), Number(timeoutMs) || 0);
+                    }),
+                    ping: __operitToolPkgApi.method().since("1.3.0", function(url) {
+                        return NativeInterface.hostNetPing(String(url == null ? "" : url));
+                    }),
+                    dns: __operitToolPkgApi.method().since("1.3.0", function(host) {
+                        return NativeInterface.hostNetDns(String(host == null ? "" : host));
+                    }),
+                }),
+                Sys: __operitToolPkgApi.namespace("Tools.Host.Sys", {
+                    battery: __operitToolPkgApi.method().since("1.3.0", function() {
+                        return NativeInterface.hostSysBattery();
+                    }),
+                    networkType: __operitToolPkgApi.method().since("1.3.0", function() {
+                        return NativeInterface.hostSysNetworkType();
+                    }),
+                    screenState: __operitToolPkgApi.method().since("1.3.0", function() {
+                        return NativeInterface.hostSysScreenState();
+                    }),
+                    clipboardRead: __operitToolPkgApi.method().since("1.3.0", function() {
+                        return NativeInterface.hostSysClipboardRead();
+                    }),
+                    clipboardWrite: __operitToolPkgApi.method().since("1.3.0", function(text) {
+                        return NativeInterface.hostSysClipboardWrite(String(text == null ? "" : text));
+                    }),
+                    notify: __operitToolPkgApi.method().since("1.3.0", function(title, content, id) {
+                        return NativeInterface.hostSysNotify(String(title == null ? "" : title), String(content == null ? "" : content), Number(id) || 1);
+                    }),
+                    cancelNotify: __operitToolPkgApi.method().since("1.3.0", function(id) {
+                        return NativeInterface.hostSysCancelNotify(Number(id) || 1);
+                    }),
+                    toast: __operitToolPkgApi.method().since("1.3.0", function(text) {
+                        return NativeInterface.hostSysToast(String(text == null ? "" : text));
+                    }),
+                    volumeGet: __operitToolPkgApi.method().since("1.3.0", function(stream) {
+                        return NativeInterface.hostSysVolumeGet(String(stream == null ? "music" : stream));
+                    }),
+                    volumeSet: __operitToolPkgApi.method().since("1.3.0", function(stream, index) {
+                        return NativeInterface.hostSysVolumeSet(String(stream == null ? "music" : stream), Number(index) || 0);
+                    }),
+                    brightnessGet: __operitToolPkgApi.method().since("1.3.0", function() {
+                        return NativeInterface.hostSysBrightnessGet();
+                    }),
+                    brightnessSet: __operitToolPkgApi.method().since("1.3.0", function(value) {
+                        return NativeInterface.hostSysBrightnessSet(Number(value) || 0);
+                    }),
+                }),
+            },
         };
     """.trimIndent()
 }

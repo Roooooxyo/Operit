@@ -1598,6 +1598,116 @@ class JsEngine(private val context: Context) {
             JsJavaBridgeDelegates.unregisterJsInterfaceReleaseInvoker(jsBridgeCallbackInvoker)
         }
 
+        // ==================== 宿主 API（ToolPkg 1.3.0） ====================
+        // 文件系统
+        @JavascriptInterface
+        fun hostFsReadText(path: String, maxBytes: Long): String =
+            ToolPkgHostApiDelegates.fsReadText(context, path, maxBytes)
+        @JavascriptInterface
+        fun hostFsWriteText(path: String, text: String, append: Boolean): String =
+            ToolPkgHostApiDelegates.fsWriteText(context, path, text, append)
+        @JavascriptInterface
+        fun hostFsReadBase64(path: String, maxBytes: Long): String =
+            ToolPkgHostApiDelegates.fsReadBase64(context, path, maxBytes)
+        @JavascriptInterface
+        fun hostFsWriteBase64(path: String, base64: String): String =
+            ToolPkgHostApiDelegates.fsWriteBase64(context, path, base64)
+        @JavascriptInterface
+        fun hostFsExists(path: String): String =
+            ToolPkgHostApiDelegates.fsExists(context, path)
+        @JavascriptInterface
+        fun hostFsStat(path: String): String =
+            ToolPkgHostApiDelegates.fsStat(context, path)
+        @JavascriptInterface
+        fun hostFsList(path: String, recursive: Boolean, maxEntries: Int): String =
+            ToolPkgHostApiDelegates.fsList(context, path, recursive, maxEntries)
+        @JavascriptInterface
+        fun hostFsMkdir(path: String): String =
+            ToolPkgHostApiDelegates.fsMkdir(context, path)
+        @JavascriptInterface
+        fun hostFsDelete(path: String, recursive: Boolean): String =
+            ToolPkgHostApiDelegates.fsDelete(context, path, recursive)
+        @JavascriptInterface
+        fun hostFsMove(from: String, to: String): String =
+            ToolPkgHostApiDelegates.fsMove(context, from, to)
+        @JavascriptInterface
+        fun hostFsCopy(from: String, to: String): String =
+            ToolPkgHostApiDelegates.fsCopy(context, from, to)
+        @JavascriptInterface
+        fun hostFsHash(path: String, algorithm: String): String =
+            ToolPkgHostApiDelegates.fsHash(context, path, algorithm)
+        @JavascriptInterface
+        fun hostFsZip(sourcePath: String, zipPath: String): String =
+            ToolPkgHostApiDelegates.fsZip(context, sourcePath, zipPath)
+        @JavascriptInterface
+        fun hostFsUnzip(zipPath: String, destinationDir: String): String =
+            ToolPkgHostApiDelegates.fsUnzip(context, zipPath, destinationDir)
+        // 键值存储
+        @JavascriptInterface
+        fun hostPrefsGet(namespace: String, key: String): String =
+            ToolPkgHostApiDelegates.prefsGet(context, namespace, key)
+        @JavascriptInterface
+        fun hostPrefsSet(namespace: String, key: String, value: String): String =
+            ToolPkgHostApiDelegates.prefsSet(context, namespace, key, value)
+        @JavascriptInterface
+        fun hostPrefsRemove(namespace: String, key: String): String =
+            ToolPkgHostApiDelegates.prefsRemove(context, namespace, key)
+        @JavascriptInterface
+        fun hostPrefsKeys(namespace: String): String =
+            ToolPkgHostApiDelegates.prefsKeys(context, namespace)
+        @JavascriptInterface
+        fun hostPrefsClear(namespace: String): String =
+            ToolPkgHostApiDelegates.prefsClear(context, namespace)
+        // 网络
+        @JavascriptInterface
+        fun hostNetRequest(
+            method: String,
+            url: String,
+            headersJson: String,
+            body: String,
+            timeoutMs: Long,
+            maxBytes: Long
+        ): String = ToolPkgHostApiDelegates.netRequest(method, url, headersJson, body, timeoutMs, maxBytes)
+        @JavascriptInterface
+        fun hostNetDownload(url: String, path: String, timeoutMs: Long): String =
+            ToolPkgHostApiDelegates.netDownload(url, path, context, timeoutMs)
+        @JavascriptInterface
+        fun hostNetPing(url: String): String =
+            ToolPkgHostApiDelegates.netPing(url)
+        @JavascriptInterface
+        fun hostNetDns(host: String): String =
+            ToolPkgHostApiDelegates.netDns(host)
+        // 系统
+        @JavascriptInterface
+        fun hostSysBattery(): String = ToolPkgHostApiDelegates.sysBattery(context)
+        @JavascriptInterface
+        fun hostSysNetworkType(): String = ToolPkgHostApiDelegates.sysNetworkType(context)
+        @JavascriptInterface
+        fun hostSysScreenState(): String = ToolPkgHostApiDelegates.sysScreenState(context)
+        @JavascriptInterface
+        fun hostSysClipboardRead(): String = ToolPkgHostApiDelegates.sysClipboardRead(context)
+        @JavascriptInterface
+        fun hostSysClipboardWrite(text: String): String =
+            ToolPkgHostApiDelegates.sysClipboardWrite(context, text)
+        @JavascriptInterface
+        fun hostSysNotify(title: String, content: String, id: Int): String =
+            ToolPkgHostApiDelegates.sysNotify(context, title, content, id)
+        @JavascriptInterface
+        fun hostSysCancelNotify(id: Int): String = ToolPkgHostApiDelegates.sysCancelNotify(context, id)
+        @JavascriptInterface
+        fun hostSysToast(text: String): String = ToolPkgHostApiDelegates.sysToast(context, text)
+        @JavascriptInterface
+        fun hostSysVolumeGet(stream: String): String =
+            ToolPkgHostApiDelegates.sysVolumeGet(context, stream)
+        @JavascriptInterface
+        fun hostSysVolumeSet(stream: String, index: Int): String =
+            ToolPkgHostApiDelegates.sysVolumeSet(context, stream, index)
+        @JavascriptInterface
+        fun hostSysBrightnessGet(): String = ToolPkgHostApiDelegates.sysBrightnessGet(context)
+        @JavascriptInterface
+        fun hostSysBrightnessSet(value: Int): String =
+            ToolPkgHostApiDelegates.sysBrightnessSet(context, value)
+
         private fun requireToolPkgRegistrationOperationAllowed(operation: String) {
             check(!toolPkgRegistrationSession.isActive()) {
                 "$operation is not allowed while registerToolPkg() is running"
