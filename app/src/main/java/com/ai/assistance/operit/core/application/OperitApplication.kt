@@ -168,14 +168,18 @@ class OperitApplication : Application(), ImageLoaderFactory, WorkConfiguration.P
         }
 
         AppLogger.d(TAG, "【启动计时】应用启动开始")
+        runCatching { PerfDiagnostics.mark("01 应用启动开始") }
         AppLogger.d(TAG, "【启动计时】实例初始化完成 - ${System.currentTimeMillis() - startTime}ms")
+        runCatching { PerfDiagnostics.mark("02 实例初始化完成 - ms") }
 
         launchCleanOnExitCleanup()
         AppLogger.d(TAG, "【启动计时】cleanOnExit 清理任务已提交（异步IO） - ${System.currentTimeMillis() - startTime}ms")
+        runCatching { PerfDiagnostics.mark("03 cleanOnExit 清理任务已提交（异步IO） - ms") }
 
         val defaultProfileName = applicationContext.getString(R.string.default_profile)
         initUserPreferencesManager(applicationContext, defaultProfileName)
         AppLogger.d(TAG, "【启动计时】用户偏好管理器初始化完成 - ${System.currentTimeMillis() - startTime}ms")
+        runCatching { PerfDiagnostics.mark("04 用户偏好管理器初始化完成 - ms") }
 
         // Run the legacy token import during startup so upgrades retain statistics
         // even when the user opens another screen before visiting token stats.
@@ -188,14 +192,17 @@ class OperitApplication : Application(), ImageLoaderFactory, WorkConfiguration.P
         }
 
         AppLogger.d(TAG, "【启动计时】Android权限偏好管理器已就绪 - ${System.currentTimeMillis() - startTime}ms")
+        runCatching { PerfDiagnostics.mark("05 Android权限偏好管理器已就绪 - ms") }
 
         // 在最早时机初始化并应用语言设置（必须在获取字符串资源之前）
         initializeAppLanguage()
         AppLogger.d(TAG, "【启动计时】语言设置初始化完成 - ${System.currentTimeMillis() - startTime}ms")
+        runCatching { PerfDiagnostics.mark("06 语言设置初始化完成 - ms") }
 
         // Initialize ActivityLifecycleManager to track the current activity
         ActivityLifecycleManager.initialize(this)
         AppLogger.d(TAG, "【启动计时】ActivityLifecycleManager初始化完成 - ${System.currentTimeMillis() - startTime}ms")
+        runCatching { PerfDiagnostics.mark("07 ActivityLifecycleManager初始化完成 - ms") }
 
         // Initialize AIMessageManager
         AIMessageManager.initialize(this)
@@ -212,30 +219,37 @@ class OperitApplication : Application(), ImageLoaderFactory, WorkConfiguration.P
                 )
         )
         AppLogger.d(TAG, "【启动计时】AIMessageManager初始化完成 - ${System.currentTimeMillis() - startTime}ms")
+        runCatching { PerfDiagnostics.mark("08 AIMessageManager初始化完成 - ms") }
         startGlobalAIForegroundServiceIfNeeded()
         AppLogger.d(TAG, "【启动计时】AIForegroundService 持久后台职责检查完成 - ${System.currentTimeMillis() - startTime}ms")
+        runCatching { PerfDiagnostics.mark("09 AIForegroundService 持久后台职责检查完成 - ms") }
 
         // Initialize ANR monitor
         // AnrMonitor.start()
 
         AppLogger.d(TAG, "【启动计时】全局异常处理器设置完成 - ${System.currentTimeMillis() - startTime}ms")
+        runCatching { PerfDiagnostics.mark("10 全局异常处理器设置完成 - ms") }
 
         AppLogger.d(TAG, "【启动计时】JSON序列化器初始化完成 - ${System.currentTimeMillis() - startTime}ms")
+        runCatching { PerfDiagnostics.mark("11 JSON序列化器初始化完成 - ms") }
 
         memoryAutoSaveScheduler = MemoryAutoSaveScheduler(applicationContext, applicationScope)
             .also { it.start() }
         AppLogger.d(TAG, "【启动计时】长期记忆自动保存轮询器启动完成 - ${System.currentTimeMillis() - startTime}ms")
+        runCatching { PerfDiagnostics.mark("12 长期记忆自动保存轮询器启动完成 - ms") }
 
         // 初始化当前活跃角色目标的自定义表情
         applicationScope.launch {
             val emojiStartTime = System.currentTimeMillis()
             CustomEmojiRepository.getInstance(applicationContext).initializeBuiltinEmojis()
             AppLogger.d(TAG, "【启动计时】当前角色自定义表情初始化完成（异步） - ${System.currentTimeMillis() - emojiStartTime}ms")
+        runCatching { PerfDiagnostics.mark("13 当前角色自定义表情初始化完成（异步） - ms") }
         }
 
         // 初始化AndroidShellExecutor上下文
         AndroidShellExecutor.setContext(applicationContext)
         AppLogger.d(TAG, "【启动计时】AndroidShellExecutor初始化完成 - ${System.currentTimeMillis() - startTime}ms")
+        runCatching { PerfDiagnostics.mark("14 AndroidShellExecutor初始化完成 - ms") }
 
         // 初始化 Shower 虚拟屏客户端的 ShellRunner 环境
         ShowerEnvironment.shellRunner = OperitShowerShellRunner
@@ -265,26 +279,32 @@ class OperitApplication : Application(), ImageLoaderFactory, WorkConfiguration.P
         // Shower logs are already mirrored to AppLogger; avoid duplicate system log entries.
         ShowerEnvironment.emitToSystemLog = false
         AppLogger.d(TAG, "【启动计时】ShowerEnvironment.shellRunner 已配置 - ${System.currentTimeMillis() - startTime}ms")
+        runCatching { PerfDiagnostics.mark("15 ShowerEnvironment.shellRunner 已配置 - ") }
         AppLogger.d(TAG, "【启动计时】ShowerEnvironment.logSink 已配置 - ${System.currentTimeMillis() - startTime}ms")
+        runCatching { PerfDiagnostics.mark("16 ShowerEnvironment.logSink 已配置 - ms") }
 
         // 初始化PDFBox资源加载器
         PDFBoxResourceLoader.init(getApplicationContext());
         AppLogger.d(TAG, "【启动计时】PDFBox资源加载器初始化完成 - ${System.currentTimeMillis() - startTime}ms")
+        runCatching { PerfDiagnostics.mark("17 PDFBox资源加载器初始化完成 - ms") }
 
         // 初始化语言支持
         LanguageFactory.init()
         AppLogger.d(TAG, "【启动计时】语言工厂初始化完成 - ${System.currentTimeMillis() - startTime}ms")
+        runCatching { PerfDiagnostics.mark("18 语言工厂初始化完成 - ms") }
 
         // 后台预热 TextSegmenter，避免首次搜索记忆时才触发 Jieba 初始化
         applicationScope.launch {
             val segmenterStartTime = System.currentTimeMillis()
             TextSegmenter.initialize(applicationContext)
             AppLogger.d(TAG, "【启动计时】TextSegmenter预热完成（异步） - ${System.currentTimeMillis() - segmenterStartTime}ms")
+        runCatching { PerfDiagnostics.mark("19 TextSegmenter预热完成（异步） - ms") }
         }
         
         // Initialize WaifuMessageProcessor
         WaifuMessageProcessor.initialize(applicationContext)
         AppLogger.d(TAG, "【启动计时】WaifuMessageProcessor初始化完成 - ${System.currentTimeMillis() - startTime}ms")
+        runCatching { PerfDiagnostics.mark("20 WaifuMessageProcessor初始化完成 - ms") }
 
         // 预加载数据库
         applicationScope.launch {
@@ -292,6 +312,7 @@ class OperitApplication : Application(), ImageLoaderFactory, WorkConfiguration.P
             // 简单访问数据库以触发初始化
             database.openHelper.writableDatabase
             AppLogger.d(TAG, "【启动计时】数据库预加载完成（异步） - ${System.currentTimeMillis() - dbStartTime}ms")
+        runCatching { PerfDiagnostics.mark("21 数据库预加载完成（异步） - ms") }
         }
 
         // 初始化全局图片加载器，设置强大的缓存策略
@@ -329,14 +350,17 @@ class OperitApplication : Application(), ImageLoaderFactory, WorkConfiguration.P
                         }
                         .build()
         AppLogger.d(TAG, "【启动计时】全局图片加载器初始化完成（超时配置：连接30s/读取60s） - ${System.currentTimeMillis() - startTime}ms")
+        runCatching { PerfDiagnostics.mark("22 全局图片加载器初始化完成（超时配置：连接30s/读取60s） - ms") }
         
         // 初始化图片池管理器，支持本地持久化缓存
         ImagePoolManager.initialize(filesDir, preloadNow = false)
         AppLogger.d(TAG, "【启动计时】图片池管理器初始化完成 - ${System.currentTimeMillis() - startTime}ms")
+        runCatching { PerfDiagnostics.mark("23 图片池管理器初始化完成 - ms") }
 
         // 初始化媒体池管理器（音频/视频），支持本地持久化缓存
         MediaPoolManager.initialize(filesDir, preloadNow = false)
         AppLogger.d(TAG, "【启动计时】媒体池管理器初始化完成 - ${System.currentTimeMillis() - startTime}ms")
+        runCatching { PerfDiagnostics.mark("24 媒体池管理器初始化完成 - ms") }
 
         SkillRepoZipPoolManager.initialize(filesDir)
 
@@ -348,15 +372,18 @@ class OperitApplication : Application(), ImageLoaderFactory, WorkConfiguration.P
             val imagePreloadStartTime = System.currentTimeMillis()
             withContext(Dispatchers.IO) { ImagePoolManager.preloadFromDisk() }
             AppLogger.d(TAG, "【启动计时】图片池磁盘预加载完成（异步/串行） - ${System.currentTimeMillis() - imagePreloadStartTime}ms")
+        runCatching { PerfDiagnostics.mark("25 图片池磁盘预加载完成（异步/串行） - ms") }
 
             val mediaPreloadStartTime = System.currentTimeMillis()
             withContext(Dispatchers.IO) { MediaPoolManager.preloadFromDisk() }
             AppLogger.d(TAG, "【启动计时】媒体池磁盘预加载完成（异步/串行） - ${System.currentTimeMillis() - mediaPreloadStartTime}ms")
+        runCatching { PerfDiagnostics.mark("26 媒体池磁盘预加载完成（异步/串行） - ms") }
 
             val toolStartTime = System.currentTimeMillis()
             val toolHandler = AIToolHandler.getInstance(this@OperitApplication)
             toolHandler.registerDefaultTools()
             AppLogger.d(TAG, "【启动计时】AIToolHandler初始化并注册工具完成（异步/串行） - ${System.currentTimeMillis() - toolStartTime}ms")
+        runCatching { PerfDiagnostics.mark("27 AIToolHandler初始化并注册工具完成（异步/串行） - ms") }
         }
         
         // 初始化工作流调度器（异步）
@@ -364,6 +391,7 @@ class OperitApplication : Application(), ImageLoaderFactory, WorkConfiguration.P
             val schedulerStartTime = System.currentTimeMillis()
             WorkflowSchedulerInitializer.initialize(applicationContext)
             AppLogger.d(TAG, "【启动计时】WorkflowScheduler初始化完成（异步） - ${System.currentTimeMillis() - schedulerStartTime}ms")
+        runCatching { PerfDiagnostics.mark("28 WorkflowScheduler初始化完成（异步） - ms") }
         }
 
         applicationScope.launch {
@@ -382,10 +410,12 @@ class OperitApplication : Application(), ImageLoaderFactory, WorkConfiguration.P
         // 在应用启动时尝试绑定无障碍服务提供者（解决后台绑定限制问题）
         applicationScope.launch {
             AppLogger.d(TAG, "【启动计时】开始预绑定无障碍服务提供者...")
+        runCatching { PerfDiagnostics.mark("29 开始预绑定无障碍服务提供者...") }
             val bindStartTime = System.currentTimeMillis()
             try {
                 val bound = com.ai.assistance.operit.data.repository.UIHierarchyManager.bindToService(this@OperitApplication)
                 AppLogger.d(TAG, "【启动计时】无障碍服务预绑定完成（异步） - 结果: $bound, 耗时: ${System.currentTimeMillis() - bindStartTime}ms")
+        runCatching { PerfDiagnostics.mark("30 无障碍服务预绑定完成（异步） - 结果: $bound, 耗时: ms") }
             } catch (e: Exception) {
                 AppLogger.e(TAG, "无障碍服务预绑定失败", e)
             }
@@ -393,6 +423,7 @@ class OperitApplication : Application(), ImageLoaderFactory, WorkConfiguration.P
         
         val totalTime = System.currentTimeMillis() - startTime
         AppLogger.d(TAG, "【启动计时】应用启动全部完成 - 总耗时: ${totalTime}ms")
+        runCatching { PerfDiagnostics.mark("31 应用启动全部完成 - 总耗时: ms") }
 
         // 轻量性能遥测：每两分钟在 IO 线程记一条 PERF 日志（内存/线程/smaps/图片缓存）。
         // 只采样、不干预，用来把"吃内存吃 CPU"变成可对比的数字。

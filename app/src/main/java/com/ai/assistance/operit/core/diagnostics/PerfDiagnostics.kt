@@ -75,6 +75,30 @@ object PerfDiagnostics {
         }
     }
 
+    /**
+     * 阶段标记：记录当前内存，并打出与上一次标记的差值。
+     *
+     * 零售机上 su 域无法 ptrace 普通应用，heapprofd 又要求 profileable，外部手段全部被
+     * SELinux 拦住。应用读自己的 /proc/self 是允许的，所以在关键路径上打点，用差值找出
+     * "哪一步一下子多占了 N MB"，比猜分配来源可靠。
+     */
+    fun mark(label: String) {
+        val javaMb = (Runtime.getRuntime().let { it.totalMemory() - it.freeMemory() }) / MB
+        val nativeMb = Debug.getNativeHeapAllocatedSize() / MB
+        val deltaNative = nativeMb - lastNativeMb
+        val deltaJava = javaMb - lastJavaMb
+        lastNativeMb = nativeMb
+        lastJavaMb = javaMb
+        AppLogger.i(
+            TAG,
+            "PERF mark step=$label native=${nativeMb}MB (delta=${if (deltaNative >= 0) "+" else ""}${deltaNative}MB) " +
+                "java=${javaMb}MB (delta=${if (deltaJava >= 0) "+" else ""}${deltaJava}MB)"
+        )
+    }
+
+    @Volatile private var lastNativeMb = -1L
+    @Volatile private var lastJavaMb = -1L
+
     private fun sample() {
         val runtime = Runtime.getRuntime()
         val javaUsedMb = (runtime.totalMemory() - runtime.freeMemory()) / MB
