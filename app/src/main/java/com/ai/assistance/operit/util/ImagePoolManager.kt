@@ -96,6 +96,12 @@ object ImagePoolManager {
         val mimeType: String
     )
 
+    /** 启动预热的最大图片数量。 */
+    private const val PRELOAD_MAX_IMAGES = 8
+
+    /** 启动预热的总字符预算，避免一次性把大图全部解码进内存。 */
+    private const val PRELOAD_MAX_CHARS = 4_000_000L
+
     private val imagePool =
         object : LinkedHashMap<String, ImageData>(16, 0.75f, true) {
             override fun removeEldestEntry(eldest: Map.Entry<String, ImageData>?): Boolean {
@@ -673,15 +679,27 @@ object ImagePoolManager {
         if (!dir.exists()) return
 
         try {
-            val files = dir.listFiles { file -> file.extension == "meta" } ?: return
+            // 启动预热必须封顶：旧实现会把磁盘上每一张缓存图都解码进内存，
+            // 实测 10 张图就让 native 堆涨 163MB、Java 堆涨 64MB。
+            // 这里只预热最近使用过的少量图片，其余由 getImage 按需从磁盘回读。
+            val files =
+                dir.listFiles { file -> file.extension == "meta" }
+                    ?.sortedByDescending { it.lastModified() }
+                    ?: return
             var loadedCount = 0
+            var loadedChars = 0L
             for (file in files) {
+                if (loadedCount >= PRELOAD_MAX_IMAGES || loadedChars >= PRELOAD_MAX_CHARS) break
                 val id = file.nameWithoutExtension
                 val imageData = loadFromDisk(id) ?: continue
                 imagePool[id] = imageData
                 loadedCount++
+                loadedChars += imageData.base64.length.toLong()
             }
-            AppLogger.d(TAG, "从磁盘加载了 $loadedCount 张图片到内存")
+            AppLogger.d(
+                TAG,
+                "启动预热点亮 $loadedCount 张图片（${loadedChars} 字符），磁盘共 ${files.size} 张，其余按需回读"
+            )
         } catch (e: Exception) {
             AppLogger.e(TAG, "从磁盘加载图片失败", e)
         }
