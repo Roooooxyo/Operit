@@ -13,6 +13,202 @@ object SystemToolPromptsInternal {
                 tools =
                     listOf(
                         ToolPrompt(
+                            name = "fs",
+                            description = "File system operations: read, write, move, copy, zip/unzip, open, share, apply, exists, info, delete.",
+                            parametersStructured =
+                                listOf(
+                                    ToolParameterSchema(
+                                        name = "action",
+                                        type = "string",
+                                        description = "read | read_binary | write | write_binary | exists | info | move | copy | zip | unzip | open | share | apply | delete",
+                                        required = true
+                                    ),
+                                    ToolParameterSchema(
+                                        name = "args",
+                                        type = "string",
+                                        description = "JSON object of the underlying tool's parameters, passed through verbatim",
+                                        required = false
+                                    ),
+                                ),
+                            details = """
+read → read_file_full; read_binary → read_file_binary; write → write_file; write_binary → write_file_binary;
+exists → file_exists; info → file_info; move → move_file; copy → copy_file; zip → zip_files;
+unzip → unzip_files; open → open_file; share → share_file; apply → apply_file; delete → delete_file.
+`args` is passed verbatim as that tool's parameters, e.g. {"path":"/sdcard/a.txt","environment":"android"}.
+"""
+                        ),
+                        ToolPrompt(
+                            name = "memory",
+                            description = "Long-term memory: create, update, delete, link, query links, update user profile.",
+                            parametersStructured =
+                                listOf(
+                                    ToolParameterSchema(
+                                        name = "action",
+                                        type = "string",
+                                        description = "create | update | delete | link | links | profile",
+                                        required = true
+                                    ),
+                                    ToolParameterSchema(
+                                        name = "args",
+                                        type = "string",
+                                        description = "JSON object of the underlying tool's parameters, passed through verbatim",
+                                        required = false
+                                    ),
+                                ),
+                            details = """
+create → create_memory; update → update_memory; delete → delete_memory; link → link_memories;
+links → query_memory_links; profile → update_user_profile. Put that tool's params in `args`.
+"""
+                        ),
+                        ToolPrompt(
+                            name = "chat",
+                            description = "Chat and session management: list/find/switch/create/delete/rename chats, send message, read messages, character cards, agent status.",
+                            parametersStructured =
+                                listOf(
+                                    ToolParameterSchema(
+                                        name = "action",
+                                        type = "string",
+                                        description = "list | find | switch | create | delete | rename | send | messages | messages_range | cards | status | start | stop",
+                                        required = true
+                                    ),
+                                    ToolParameterSchema(
+                                        name = "args",
+                                        type = "string",
+                                        description = "JSON object of the underlying tool's parameters, passed through verbatim",
+                                        required = false
+                                    ),
+                                ),
+                            details = """
+list → list_chats; find → find_chat; switch → switch_chat; create → create_new_chat; delete → delete_chat;
+rename → update_chat_title; send → send_message_to_ai; messages → get_chat_messages;
+messages_range → get_chat_messages_range; cards → list_character_cards; status → agent_status;
+start → start_chat_service; stop → stop_chat_service.
+"""
+                        ),
+                        ToolPrompt(
+                            name = "workflow",
+                            description = "Workflow automation: list/get/create/update/patch/enable/disable/delete/trigger workflows.",
+                            parametersStructured =
+                                listOf(
+                                    ToolParameterSchema(
+                                        name = "action",
+                                        type = "string",
+                                        description = "list | get | create | update | patch | enable | disable | delete | trigger",
+                                        required = true
+                                    ),
+                                    ToolParameterSchema(
+                                        name = "args",
+                                        type = "string",
+                                        description = "JSON object of the underlying tool's parameters, passed through verbatim",
+                                        required = false
+                                    ),
+                                ),
+                            details = """
+list → get_all_workflows; get → get_workflow; create → create_workflow; update → update_workflow;
+patch → patch_workflow; enable → enable_workflow; disable → disable_workflow;
+delete → delete_workflow; trigger → trigger_workflow.
+"""
+                        ),
+                        ToolPrompt(
+                            name = "model_config",
+                            description = "Model configuration: list/create/update/delete model configs, function-model bindings, connectivity test.",
+                            parametersStructured =
+                                listOf(
+                                    ToolParameterSchema(
+                                        name = "action",
+                                        type = "string",
+                                        description = "list | create | update | delete | test | list_function | get_function | set_function",
+                                        required = true
+                                    ),
+                                    ToolParameterSchema(
+                                        name = "args",
+                                        type = "string",
+                                        description = "JSON object of the underlying tool's parameters, passed through verbatim",
+                                        required = false
+                                    ),
+                                ),
+                            details = """
+list → list_model_configs; create → create_model_config; update → update_model_config;
+delete → delete_model_config; test → test_model_config_connection;
+list_function → list_function_model_configs; get_function → get_function_model_config;
+set_function → set_function_model_config.
+"""
+                        ),
+                        ToolPrompt(
+                            name = "android",
+                            description = "Android system control: device info, intents, broadcasts, settings, app install/uninstall/start/stop, notifications, usage, location.",
+                            parametersStructured =
+                                listOf(
+                                    ToolParameterSchema(
+                                        name = "action",
+                                        type = "string",
+                                        description = "info | intent | broadcast | setting_get | setting_set | install | uninstall | apps | start_app | stop_app | notifications | notify | toast | usage | location | close_virtual_display",
+                                        required = true
+                                    ),
+                                    ToolParameterSchema(
+                                        name = "args",
+                                        type = "string",
+                                        description = "JSON object of the underlying tool's parameters, passed through verbatim",
+                                        required = false
+                                    ),
+                                ),
+                            details = """
+info → device_info; intent → execute_intent; broadcast → send_broadcast;
+setting_get → get_system_setting; setting_set → modify_system_setting;
+install → install_app; uninstall → uninstall_app; apps → list_installed_apps;
+start_app → start_app; stop_app → stop_app; notifications → get_notifications;
+notify → send_notification; toast → toast; usage → get_app_usage_time;
+location → get_device_location; close_virtual_display → close_all_virtual_displays.
+"""
+                        ),
+                        ToolPrompt(
+                            name = "speech",
+                            description = "Speech services configuration and TTS test.",
+                            parametersStructured =
+                                listOf(
+                                    ToolParameterSchema(
+                                        name = "action",
+                                        type = "string",
+                                        description = "get | set | test_tts",
+                                        required = true
+                                    ),
+                                    ToolParameterSchema(
+                                        name = "args",
+                                        type = "string",
+                                        description = "JSON object of the underlying tool's parameters, passed through verbatim",
+                                        required = false
+                                    ),
+                                ),
+                            details = """
+get → get_speech_services_config; set → set_speech_services_config; test_tts → test_tts_playback.
+"""
+                        ),
+                        ToolPrompt(
+                            name = "ui",
+                            description = "On-screen UI automation: snapshot page, tap, long press, swipe, click element, input text, press key, screenshot, run UI subagent.",
+                            parametersStructured =
+                                listOf(
+                                    ToolParameterSchema(
+                                        name = "action",
+                                        type = "string",
+                                        description = "snapshot | tap | long_press | swipe | click | input | key | screenshot | agent",
+                                        required = true
+                                    ),
+                                    ToolParameterSchema(
+                                        name = "args",
+                                        type = "string",
+                                        description = "JSON object of the underlying tool's parameters, passed through verbatim",
+                                        required = false
+                                    ),
+                                ),
+                            details = """
+snapshot → get_page_info; tap → tap; long_press → long_press; swipe → swipe;
+click → click_element; input → set_input_text; key → press_key;
+screenshot → capture_screenshot; agent → run_ui_subagent.
+Take `snapshot` first and reuse the returned element bounds/ids before tapping.
+"""
+                        ),
+                        ToolPrompt(
                             name = "shell",
                             description = "Run a shell command on the device (Android) or in the Linux container. Interactive terminal sessions are driven through the same tool.",
                             parametersStructured =
@@ -252,35 +448,6 @@ object SystemToolPromptsInternal {
 """
                         ),
                         ToolPrompt(
-                            name = "apply_file",
-                            description = "Applies edits to a file by finding and replacing/deleting a matched content block.",
-                            parametersStructured =
-                                listOf(
-                                    ToolParameterSchema(name = "path", type = "string", description = "file path", required = true),
-                                    ToolParameterSchema(name = "environment", type = "string", description = "optional, same as read_file environment", required = false),
-                                    ToolParameterSchema(name = "type", type = "string", description = "operation type: replace | delete | create", required = true),
-                                    ToolParameterSchema(name = "old", type = "string", description = "the exact content to be matched and replaced/deleted (required for replace/delete)", required = false),
-                                    ToolParameterSchema(name = "new", type = "string", description = "the new content to insert (required for replace/create)", required = false)
-                                ),
-                            details = """
-  - **How it works**:
-    - The tool finds the best fuzzy match of `old` in the current file content (not by line numbers) and applies the requested operation.
-    - You can call this tool multiple times to apply multiple independent edits.
-
-  - **Parameters**:
-    - `type`:
-      - `replace`: replace the matched `old` content with `new`
-      - `delete`: delete the matched `old` content
-      - `create`: create the file when it does not exist (write `new` as full file content)
-    - `old`: required for `replace` / `delete`
-    - `new`: required for `replace` / `create`
-
-  - **CRITICAL RULES**:
-    1. **If you need to rewrite a whole existing file**: do **NOT** use apply_file to overwrite it. Instead, call `delete_file` first, then use `apply_file` with `type=create`.
-    2. **If you need to modify an existing file**: you **MUST** use `type=replace` (or `type=delete`) and provide `old` / `new`. Do **NOT** delete the whole file and rewrite it.
-"""
-                        ),
-                        ToolPrompt(
                             name = "calculate",
                             description = "Evaluate a math expression.",
                             parametersStructured =
@@ -293,191 +460,12 @@ object SystemToolPromptsInternal {
                                     )
                                 )
                         ),
-                        ToolPrompt(
-                            name = "execute_intent",
-                            description = "Execute an Android Intent (activity/broadcast/service).",
-                            parametersStructured =
-                                listOf(
-                                    ToolParameterSchema(
-                                        name = "action",
-                                        type = "string",
-                                        description = "optional, intent action",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "uri",
-                                        type = "string",
-                                        description = "optional, data URI",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "package",
-                                        type = "string",
-                                        description = "optional, package name",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "component",
-                                        type = "string",
-                                        description = "optional, component in \"package/class\" format",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "type",
-                                        type = "string",
-                                        description = "optional, one of activity/broadcast/service",
-                                        required = false,
-                                        default = "activity"
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "flags",
-                                        type = "string",
-                                        description = "optional, JSON array string of int flags (or a single int)",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "extras",
-                                        type = "string",
-                                        description = "optional, JSON object string for extras",
-                                        required = false
-                                    )
-                                )
-                        ),
-                        ToolPrompt(
-                            name = "send_broadcast",
-                            description = "Send a broadcast intent.",
-                            parametersStructured =
-                                listOf(
-                                    ToolParameterSchema(
-                                        name = "action",
-                                        type = "string",
-                                        description = "required, broadcast action",
-                                        required = true
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "uri",
-                                        type = "string",
-                                        description = "optional, data URI",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "package",
-                                        type = "string",
-                                        description = "optional, package name",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "component",
-                                        type = "string",
-                                        description = "optional, component in \"package/class\" format",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "extras",
-                                        type = "string",
-                                        description = "optional, JSON object string for extras",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "extra_key",
-                                        type = "string",
-                                        description = "optional, a single string extra key",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "extra_value",
-                                        type = "string",
-                                        description = "optional, a single string extra value",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "extra_key2",
-                                        type = "string",
-                                        description = "optional, second string extra key",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "extra_value2",
-                                        type = "string",
-                                        description = "optional, second string extra value",
-                                        required = false
-                                    )
-                                )
-                        ),
-                        ToolPrompt(
-                            name = "device_info",
-                            description = "Get device information.",
-                            parametersStructured = listOf()
-                        )
                     )
             ),
             SystemToolPromptCategory(
                 categoryName = "Extended Memory Tools",
                 tools =
                     listOf(
-                        ToolPrompt(
-                            name = "create_memory",
-                            description = "Creates a new memory node in the library. Use this when you want to save important information for future reference.",
-                            parametersStructured = listOf(
-                                ToolParameterSchema(name = "title", type = "string", description = "required, string", required = true),
-                                ToolParameterSchema(name = "content", type = "string", description = "required, string", required = true),
-                                ToolParameterSchema(name = "content_type", type = "string", description = "optional", required = false, default = "\"text/plain\""),
-                                ToolParameterSchema(name = "source", type = "string", description = "optional", required = false, default = "\"ai_created\""),
-                                ToolParameterSchema(name = "folder_path", type = "string", description = "optional", required = false, default = "\"\""),
-                                ToolParameterSchema(name = "tags", type = "string", description = "optional, comma-separated string", required = false)
-                            )
-                        ),
-                        ToolPrompt(
-                            name = "update_memory",
-                            description = "Updates an existing memory node by title. Use this to modify an existing memory's content or metadata.",
-                            parametersStructured = listOf(
-                                ToolParameterSchema(name = "old_title", type = "string", description = "required, string to identify the memory", required = true),
-                                ToolParameterSchema(name = "new_title", type = "string", description = "optional, string, new title if renaming", required = false),
-                                ToolParameterSchema(name = "content", type = "string", description = "optional, string", required = false),
-                                ToolParameterSchema(name = "content_type", type = "string", description = "optional, string", required = false),
-                                ToolParameterSchema(name = "source", type = "string", description = "optional, string", required = false),
-                                ToolParameterSchema(name = "credibility", type = "number", description = "optional, float 0-1", required = false),
-                                ToolParameterSchema(name = "importance", type = "number", description = "optional, float 0-1", required = false),
-                                ToolParameterSchema(name = "folder_path", type = "string", description = "optional, string", required = false),
-                                ToolParameterSchema(name = "tags", type = "string", description = "optional, comma-separated string", required = false)
-                            )
-                        ),
-                        ToolPrompt(
-                            name = "delete_memory",
-                            description = "Deletes a memory node from the library by title. Use with caution as this operation is irreversible.",
-                            parametersStructured = listOf(
-                                ToolParameterSchema(name = "title", type = "string", description = "required, string to identify the memory", required = true)
-                            )
-                        ),
-                        ToolPrompt(
-                            name = "link_memories",
-                            description = "Creates a semantic link between two memories in the library. Use this to establish relationships between related concepts, facts, or pieces of information. This helps build a knowledge graph structure for better memory retrieval and understanding.",
-                            parametersStructured = listOf(
-                                ToolParameterSchema(name = "source_title", type = "string", description = "required, string, the title of the source memory", required = true),
-                                ToolParameterSchema(name = "target_title", type = "string", description = "required, string, the title of the target memory", required = true),
-                                ToolParameterSchema(name = "link_type", type = "string", description = "optional, string, the type of relationship such as \"related\", \"causes\", \"explains\", \"part_of\", \"contradicts\", etc.", required = false, default = "\"related\""),
-                                ToolParameterSchema(name = "weight", type = "number", description = "optional, float 0.0-1.0, the strength of the link with 1.0 being strongest", required = false, default = "0.7"),
-                                ToolParameterSchema(name = "description", type = "string", description = "optional, string, additional context about the relationship", required = false, default = "\"\"")
-                            )
-                        ),
-                        ToolPrompt(
-                            name = "query_memory_links",
-                            description = "Queries links in the memory graph. Supports filtering by link_id, source_title, target_title, and link_type. Use this before updating/deleting links to precisely identify targets.",
-                            parametersStructured = listOf(
-                                ToolParameterSchema(name = "link_id", type = "integer", description = "optional, exact link id", required = false),
-                                ToolParameterSchema(name = "source_title", type = "string", description = "optional, exact source memory title", required = false),
-                                ToolParameterSchema(name = "target_title", type = "string", description = "optional, exact target memory title", required = false),
-                                ToolParameterSchema(name = "link_type", type = "string", description = "optional, relation type filter", required = false),
-                                ToolParameterSchema(name = "limit", type = "integer", description = "optional, int 1-200, maximum links to return", required = false, default = "20")
-                            )
-                        ),
-                        ToolPrompt(
-                            name = "update_user_profile",
-                            description = "Replaces the active memory-space user.md profile after the user approves the tool call. Preserve useful existing content and write the complete Markdown document.",
-                            parametersStructured = listOf(
-                                ToolParameterSchema(name = "markdown", type = "string", description = "required, complete contents of the active memory-space user.md, maximum 12000 characters", required = true)
-                            )
-                        )
                     )
             ),
             SystemToolPromptCategory(
@@ -523,70 +511,6 @@ object SystemToolPromptsInternal {
                 categoryName = "Extended File Tools",
                 tools =
                     listOf(
-                        ToolPrompt(
-                            name = "file_exists",
-                            description = "Check if a file or directory exists.",
-                            parametersStructured = listOf(
-                                ToolParameterSchema(name = "path", type = "string", description = "target path", required = true)
-                            )
-                        ),
-                        ToolPrompt(
-                            name = "move_file",
-                            description = "Move or rename a file or directory.",
-                            parametersStructured = listOf(
-                                ToolParameterSchema(name = "source", type = "string", description = "source path", required = true),
-                                ToolParameterSchema(name = "destination", type = "string", description = "destination path", required = true)
-                            )
-                        ),
-                        ToolPrompt(
-                            name = "copy_file",
-                            description = "Copy a file or directory. Supports cross-environment copying between Android and Linux.",
-                            parametersStructured = listOf(
-                                ToolParameterSchema(name = "source", type = "string", description = "source path", required = true),
-                                ToolParameterSchema(name = "destination", type = "string", description = "destination path", required = true),
-                                ToolParameterSchema(name = "recursive", type = "boolean", description = "boolean", required = false, default = "false"),
-                                ToolParameterSchema(name = "source_environment", type = "string", description = "optional, \"android\" or \"linux\"", required = false, default = "\"android\""),
-                                ToolParameterSchema(name = "dest_environment", type = "string", description = "optional, \"android\" or \"linux\". For cross-environment copy (e.g., Android → Linux or Linux → Android), specify both source_environment and dest_environment", required = false, default = "\"android\"")
-                            )
-                        ),
-                        ToolPrompt(
-                            name = "file_info",
-                            description = "Get detailed information about a file or directory including type, size, permissions, owner, group, and last modified time.",
-                            parametersStructured = listOf(
-                                ToolParameterSchema(name = "path", type = "string", description = "target path", required = true)
-                            )
-                        ),
-                        ToolPrompt(
-                            name = "zip_files",
-                            description = "Compress files or directories.",
-                            parametersStructured = listOf(
-                                ToolParameterSchema(name = "source", type = "string", description = "path to compress", required = true),
-                                ToolParameterSchema(name = "destination", type = "string", description = "output zip file", required = true)
-                            )
-                        ),
-                        ToolPrompt(
-                            name = "unzip_files",
-                            description = "Extract a zip file.",
-                            parametersStructured = listOf(
-                                ToolParameterSchema(name = "source", type = "string", description = "zip file path", required = true),
-                                ToolParameterSchema(name = "destination", type = "string", description = "extract path", required = true)
-                            )
-                        ),
-                        ToolPrompt(
-                            name = "open_file",
-                            description = "Open a file using the system's default application.",
-                            parametersStructured = listOf(
-                                ToolParameterSchema(name = "path", type = "string", description = "file path", required = true)
-                            )
-                        ),
-                        ToolPrompt(
-                            name = "share_file",
-                            description = "Share a file with other applications.",
-                            parametersStructured = listOf(
-                                ToolParameterSchema(name = "path", type = "string", description = "file path", required = true),
-                                ToolParameterSchema(name = "title", type = "string", description = "optional share title", required = false, default = "\"Share File\"")
-                            )
-                        )
                     )
             ),
             SystemToolPromptCategory(
@@ -648,884 +572,24 @@ object SystemToolPromptsInternal {
                 categoryName = "Workflow Tools",
                 tools =
                     listOf(
-                        ToolPrompt(
-                            name = "get_all_workflows",
-                            description = "Get all workflows.",
-                            parametersStructured = listOf()
-                        ),
-                        ToolPrompt(
-                            name = "create_workflow",
-                            description = "Create a workflow.",
-                            parametersStructured =
-                                listOf(
-                                    ToolParameterSchema(
-                                        name = "name",
-                                        type = "string",
-                                        description = "workflow name",
-                                        required = true
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "description",
-                                        type = "string",
-                                        description = "optional",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "nodes",
-                                        type = "string",
-                                        description = "optional, nodes JSON array string",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "connections",
-                                        type = "string",
-                                        description = "optional, connections JSON array string",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "enabled",
-                                        type = "boolean",
-                                        description = "optional",
-                                        required = false,
-                                        default = "true"
-                                    )
-                                )
-                        ),
-                        ToolPrompt(
-                            name = "get_workflow",
-                            description = "Get workflow detail.",
-                            parametersStructured =
-                                listOf(
-                                    ToolParameterSchema(
-                                        name = "workflow_id",
-                                        type = "string",
-                                        description = "workflow id",
-                                        required = true
-                                    )
-                                )
-                        ),
-                        ToolPrompt(
-                            name = "update_workflow",
-                            description = "Update a workflow.",
-                            parametersStructured =
-                                listOf(
-                                    ToolParameterSchema(
-                                        name = "workflow_id",
-                                        type = "string",
-                                        description = "workflow id",
-                                        required = true
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "name",
-                                        type = "string",
-                                        description = "optional",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "description",
-                                        type = "string",
-                                        description = "optional",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "nodes",
-                                        type = "string",
-                                        description = "optional, nodes JSON array string",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "connections",
-                                        type = "string",
-                                        description = "optional, connections JSON array string",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "enabled",
-                                        type = "boolean",
-                                        description = "optional",
-                                        required = false
-                                    )
-                                )
-                        ),
-                        ToolPrompt(
-                            name = "patch_workflow",
-                            description = "Patch a workflow incrementally.",
-                            parametersStructured =
-                                listOf(
-                                    ToolParameterSchema(
-                                        name = "workflow_id",
-                                        type = "string",
-                                        description = "workflow id",
-                                        required = true
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "name",
-                                        type = "string",
-                                        description = "optional",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "description",
-                                        type = "string",
-                                        description = "optional",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "enabled",
-                                        type = "boolean",
-                                        description = "optional",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "node_patches",
-                                        type = "string",
-                                        description = "optional, node patch JSON array string",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "connection_patches",
-                                        type = "string",
-                                        description = "optional, connection patch JSON array string",
-                                        required = false
-                                    )
-                                )
-                        ),
-                        ToolPrompt(
-                            name = "enable_workflow",
-                            description = "Enable a workflow.",
-                            parametersStructured =
-                                listOf(
-                                    ToolParameterSchema(
-                                        name = "workflow_id",
-                                        type = "string",
-                                        description = "workflow id",
-                                        required = true
-                                    )
-                                )
-                        ),
-                        ToolPrompt(
-                            name = "disable_workflow",
-                            description = "Disable a workflow.",
-                            parametersStructured =
-                                listOf(
-                                    ToolParameterSchema(
-                                        name = "workflow_id",
-                                        type = "string",
-                                        description = "workflow id",
-                                        required = true
-                                    )
-                                )
-                        ),
-                        ToolPrompt(
-                            name = "delete_workflow",
-                            description = "Delete a workflow.",
-                            parametersStructured =
-                                listOf(
-                                    ToolParameterSchema(
-                                        name = "workflow_id",
-                                        type = "string",
-                                        description = "workflow id",
-                                        required = true
-                                    )
-                                )
-                        ),
-                        ToolPrompt(
-                            name = "trigger_workflow",
-                            description = "Trigger a workflow execution.",
-                            parametersStructured =
-                                listOf(
-                                    ToolParameterSchema(
-                                        name = "workflow_id",
-                                        type = "string",
-                                        description = "workflow id",
-                                        required = true
-                                    )
-                                )
-                        )
                     )
             ),
             SystemToolPromptCategory(
                 categoryName = "Chat Tools",
                 tools =
                     listOf(
-                        ToolPrompt(
-                            name = "start_chat_service",
-                            description = "Start the floating chat service.",
-                            parametersStructured =
-                                listOf(
-                                    ToolParameterSchema(
-                                        name = "initial_mode",
-                                        type = "string",
-                                        description = "optional, initial floating mode: WINDOW, BALL, VOICE_BALL, FULLSCREEN, RESULT_DISPLAY, SCREEN_OCR",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "auto_enter_voice_chat",
-                                        type = "boolean",
-                                        description = "optional, if true then enter voice mode automatically when opening FULLSCREEN",
-                                        required = false,
-                                        default = "false"
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "wake_launched",
-                                        type = "boolean",
-                                        description = "optional, true if launched by wake word so UI can adjust behavior",
-                                        required = false,
-                                        default = "false"
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "timeout_ms",
-                                        type = "integer",
-                                        description = "optional, auto close the floating window after this timeout (milliseconds). <=0 disables auto-exit.",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "keep_if_exists",
-                                        type = "boolean",
-                                        description = "optional, if true and service already running, do not force floating window mode change",
-                                        required = false
-                                    )
-                                )
-                        ),
-                        ToolPrompt(
-                            name = "stop_chat_service",
-                            description = "Stop the floating chat service.",
-                            parametersStructured = listOf()
-                        ),
-                        ToolPrompt(
-                            name = "create_new_chat",
-                            description = "Create a new chat.",
-                            parametersStructured =
-                                listOf(
-                                    ToolParameterSchema(
-                                        name = "group",
-                                        type = "string",
-                                        description = "optional group name for the new chat",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "set_as_current_chat",
-                                        type = "boolean",
-                                        description = "optional, whether to switch to the new chat (default true)",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "character_card_id",
-                                        type = "string",
-                                        description = "optional, character card id to bind for the new chat",
-                                        required = false
-                                    )
-                                )
-                        ),
-                        ToolPrompt(
-                            name = "list_chats",
-                            description = "List chats (supports filtering and sorting).",
-                            parametersStructured =
-                                listOf(
-                                    ToolParameterSchema(
-                                        name = "query",
-                                        type = "string",
-                                        description = "optional, title keyword filter",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "match",
-                                        type = "string",
-                                        description = "optional, contains | exact | regex (default contains)",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "limit",
-                                        type = "integer",
-                                        description = "optional, max results (default 50)",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "sort_by",
-                                        type = "string",
-                                        description = "optional, updatedAt | createdAt | messageCount (default updatedAt)",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "sort_order",
-                                        type = "string",
-                                        description = "optional, asc | desc (default desc)",
-                                        required = false
-                                    )
-                                )
-                        ),
-                        ToolPrompt(
-                            name = "find_chat",
-                            description = "Find a chat by title and return its info.",
-                            parametersStructured =
-                                listOf(
-                                    ToolParameterSchema(
-                                        name = "query",
-                                        type = "string",
-                                        description = "title keyword/regex",
-                                        required = true
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "match",
-                                        type = "string",
-                                        description = "optional, contains | exact | regex (default contains)",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "index",
-                                        type = "integer",
-                                        description = "optional, pick Nth match (default 0)",
-                                        required = false
-                                    )
-                                )
-                        ),
-                        ToolPrompt(
-                            name = "agent_status",
-                            description = "Check a chat's input processing status.",
-                            parametersStructured =
-                                listOf(
-                                    ToolParameterSchema(
-                                        name = "chat_id",
-                                        type = "string",
-                                        description = "target chat id",
-                                        required = true
-                                    )
-                                )
-                        ),
-                        ToolPrompt(
-                            name = "switch_chat",
-                            description = "Switch to a chat.",
-                            parametersStructured =
-                                listOf(
-                                    ToolParameterSchema(
-                                        name = "chat_id",
-                                        type = "string",
-                                        description = "target chat id",
-                                        required = true
-                                    )
-                                )
-                        ),
-                        ToolPrompt(
-                            name = "update_chat_title",
-                            description = "Update a chat title.",
-                            parametersStructured =
-                                listOf(
-                                    ToolParameterSchema(
-                                        name = "chat_id",
-                                        type = "string",
-                                        description = "target chat id",
-                                        required = true
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "title",
-                                        type = "string",
-                                        description = "new chat title",
-                                        required = true
-                                    )
-                                )
-                        ),
-                        ToolPrompt(
-                            name = "delete_chat",
-                            description = "Delete a chat by id.",
-                            parametersStructured =
-                                listOf(
-                                    ToolParameterSchema(
-                                        name = "chat_id",
-                                        type = "string",
-                                        description = "target chat id",
-                                        required = true
-                                    )
-                                )
-                        ),
-                        ToolPrompt(
-                            name = "send_message_to_ai",
-                            description = "Send a user message to AI.",
-                            parametersStructured =
-                                listOf(
-                                    ToolParameterSchema(
-                                        name = "message",
-                                        type = "string",
-                                        description = "message content",
-                                        required = true
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "chat_id",
-                                        type = "string",
-                                        description = "optional, target chat id",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "runtime",
-                                        type = "string",
-                                        description = "optional, runtime slot for this send: main | floating (default floating)",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "role_card_id",
-                                        type = "string",
-                                        description = "optional, role card id to use for this send",
-                                        required = false
-                                    ),
-                                      ToolParameterSchema(
-                                          name = "sender_name",
-                                          type = "string",
-                                          description = "optional, display name of the sender when AI sends as user",
-                                          required = false
-                                      ),
-                                      ToolParameterSchema(
-                                          name = "persist_turn",
-                                          type = "boolean",
-                                          description = "optional, whether this user/AI turn should be persisted to chat history; default true",
-                                          required = false
-                                      ),
-                                      ToolParameterSchema(
-                                          name = "notify_reply",
-                                          type = "boolean",
-                                          description = "optional, override whether this turn sends reply-completed notification",
-                                          required = false
-                                      ),
-                                      ToolParameterSchema(
-                                          name = "hide_user_message",
-                                          type = "boolean",
-                                          description = "optional, hide user message content in UI and show a placeholder marker while keeping original content in history/context",
-                                          required = false
-                                      ),
-                                      ToolParameterSchema(
-                                          name = "disable_warning",
-                                          type = "boolean",
-                                          description = "optional, suppress AI-generated warning markup for this turn; when true, warning-driven retry branches stop instead of continuing",
-                                          required = false
-                                      ),
-                                      ToolParameterSchema(
-                                          name = "timeout_ms",
-                                          type = "integer",
-                                          description = "optional, maximum wait time in milliseconds for this send, including response-stream acquisition and AI reply; default 180000",
-                                          required = false
-                                      )
-                                )
-                        ),
-                        ToolPrompt(
-                            name = "list_character_cards",
-                            description = "List all role cards.",
-                            parametersStructured = listOf()
-                        ),
-                        ToolPrompt(
-                            name = "get_chat_messages",
-                            description = "Get messages from a specific chat (cross-chat history read).",
-                            parametersStructured =
-                                listOf(
-                                    ToolParameterSchema(
-                                        name = "chat_id",
-                                        type = "string",
-                                        description = "target chat id",
-                                        required = true
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "order",
-                                        type = "string",
-                                        description = "optional, asc/desc (default desc)",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "limit",
-                                        type = "integer",
-                                        description = "optional, number of messages to return (default 20, max 200)",
-                                          required = false
-                                      )
-                                )
-                        ),
-                        ToolPrompt(
-                            name = "get_chat_messages_range",
-                            description = "Get messages from a specific chat by zero-based message index range.",
-                            parametersStructured =
-                                listOf(
-                                    ToolParameterSchema(
-                                        name = "chat_id",
-                                        type = "string",
-                                        description = "target chat id",
-                                        required = true
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "order",
-                                        type = "string",
-                                        description = "optional, asc/desc (default asc)",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "start",
-                                        type = "integer",
-                                        description = "zero-based start message index in the selected order, inclusive",
-                                        required = true
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "end",
-                                        type = "integer",
-                                        description = "zero-based end message index in the selected order, inclusive",
-                                        required = true
-                                    )
-                                )
-                        )
                     )
             ),
             SystemToolPromptCategory(
                 categoryName = "Internal File Tools",
                 tools =
                     listOf(
-                        ToolPrompt(
-                            name = "read_file_full",
-                            description = "Read the full content of a file without enforcing size limit.",
-                            parametersStructured =
-                                listOf(
-                                    ToolParameterSchema(
-                                        name = "path",
-                                        type = "string",
-                                        description = "file path",
-                                        required = true
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "environment",
-                                        type = "string",
-                                        description = "optional, \"android\" (default) or \"linux\"",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "text_only",
-                                        type = "boolean",
-                                        description = "optional",
-                                        required = false,
-                                        default = "false"
-                                    )
-                                )
-                        ),
-                        ToolPrompt(
-                            name = "read_file_binary",
-                            description = "Read binary file and return base64 content.",
-                            parametersStructured =
-                                listOf(
-                                    ToolParameterSchema(
-                                        name = "path",
-                                        type = "string",
-                                        description = "file path",
-                                        required = true
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "environment",
-                                        type = "string",
-                                        description = "optional, \"android\" (default) or \"linux\"",
-                                        required = false
-                                    )
-                                )
-                        ),
-                        ToolPrompt(
-                            name = "write_file",
-                            description = "Write content to a file.",
-                            parametersStructured =
-                                listOf(
-                                    ToolParameterSchema(
-                                        name = "path",
-                                        type = "string",
-                                        description = "file path",
-                                        required = true
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "content",
-                                        type = "string",
-                                        description = "file content",
-                                        required = true
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "append",
-                                        type = "boolean",
-                                        description = "optional",
-                                        required = false,
-                                        default = "false"
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "environment",
-                                        type = "string",
-                                        description = "optional, \"android\" (default) or \"linux\"",
-                                        required = false
-                                    )
-                                )
-                        ),
-                        ToolPrompt(
-                            name = "write_file_binary",
-                            description = "Write base64 content to a binary file.",
-                            parametersStructured =
-                                listOf(
-                                    ToolParameterSchema(
-                                        name = "path",
-                                        type = "string",
-                                        description = "file path",
-                                        required = true
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "base64Content",
-                                        type = "string",
-                                        description = "base64 encoded content",
-                                        required = true
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "environment",
-                                        type = "string",
-                                        description = "optional, \"android\" (default) or \"linux\"",
-                                        required = false
-                                    )
-                                )
-                        )
                     )
             ),
             SystemToolPromptCategory(
                 categoryName = "Internal UI Tools",
                 tools =
                     listOf(
-                        ToolPrompt(
-                            name = "get_page_info",
-                            description = "Get current page/window UI information.",
-                            parametersStructured =
-                                listOf(
-                                    ToolParameterSchema(
-                                        name = "format",
-                                        type = "string",
-                                        description = "optional, xml/json",
-                                        required = false,
-                                        default = "xml"
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "detail",
-                                        type = "string",
-                                        description = "optional",
-                                        required = false,
-                                        default = "summary"
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "display",
-                                        type = "string",
-                                        description = "optional, display id for multi-display",
-                                        required = false
-                                    )
-                                )
-                        ),
-                        ToolPrompt(
-                            name = "tap",
-                            description = "Tap at screen coordinates.",
-                            parametersStructured =
-                                listOf(
-                                    ToolParameterSchema(
-                                        name = "x",
-                                        type = "integer",
-                                        description = "x coordinate",
-                                        required = true
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "y",
-                                        type = "integer",
-                                        description = "y coordinate",
-                                        required = true
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "display",
-                                        type = "string",
-                                        description = "optional, display id",
-                                        required = false
-                                    )
-                                )
-                        ),
-                        ToolPrompt(
-                            name = "long_press",
-                            description = "Long press at screen coordinates.",
-                            parametersStructured =
-                                listOf(
-                                    ToolParameterSchema(
-                                        name = "x",
-                                        type = "integer",
-                                        description = "x coordinate",
-                                        required = true
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "y",
-                                        type = "integer",
-                                        description = "y coordinate",
-                                        required = true
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "display",
-                                        type = "string",
-                                        description = "optional, display id",
-                                        required = false
-                                    )
-                                )
-                        ),
-                        ToolPrompt(
-                            name = "swipe",
-                            description = "Swipe from start to end coordinates.",
-                            parametersStructured =
-                                listOf(
-                                    ToolParameterSchema(
-                                        name = "start_x",
-                                        type = "integer",
-                                        description = "start x",
-                                        required = true
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "start_y",
-                                        type = "integer",
-                                        description = "start y",
-                                        required = true
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "end_x",
-                                        type = "integer",
-                                        description = "end x",
-                                        required = true
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "end_y",
-                                        type = "integer",
-                                        description = "end y",
-                                        required = true
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "duration",
-                                        type = "integer",
-                                        description = "optional, duration in ms",
-                                        required = false,
-                                        default = "300"
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "display",
-                                        type = "string",
-                                        description = "optional, display id",
-                                        required = false
-                                    )
-                                )
-                        ),
-                        ToolPrompt(
-                            name = "click_element",
-                            description = "Click a UI element by resource id / class name / content description / bounds.",
-                            parametersStructured =
-                                listOf(
-                                    ToolParameterSchema(
-                                        name = "resourceId",
-                                        type = "string",
-                                        description = "optional",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "className",
-                                        type = "string",
-                                        description = "optional",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "contentDesc",
-                                        type = "string",
-                                        description = "optional",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "bounds",
-                                        type = "string",
-                                        description = "optional, format: [left,top][right,bottom]",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "partialMatch",
-                                        type = "boolean",
-                                        description = "optional, enable partial match for selectors",
-                                        required = false,
-                                        default = "false"
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "index",
-                                        type = "integer",
-                                        description = "optional",
-                                        required = false,
-                                        default = "0"
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "display",
-                                        type = "string",
-                                        description = "optional, display id",
-                                        required = false
-                                    )
-                                )
-                        ),
-                        ToolPrompt(
-                            name = "set_input_text",
-                            description = "Set input text in focused field.",
-                            parametersStructured =
-                                listOf(
-                                    ToolParameterSchema(
-                                        name = "text",
-                                        type = "string",
-                                        description = "text to input (can be empty to clear)",
-                                        required = true
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "display",
-                                        type = "string",
-                                        description = "optional, display id",
-                                        required = false
-                                    )
-                                )
-                        ),
-                        ToolPrompt(
-                            name = "press_key",
-                            description = "Press a key via keyevent.",
-                            parametersStructured =
-                                listOf(
-                                    ToolParameterSchema(
-                                        name = "key_code",
-                                        type = "string",
-                                        description = "key code, e.g. KEYCODE_HOME",
-                                        required = true
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "display",
-                                        type = "string",
-                                        description = "optional, display id",
-                                        required = false
-                                    )
-                                )
-                        ),
-                        ToolPrompt(
-                            name = "capture_screenshot",
-                            description = "Capture a screenshot and return a file path.",
-                            parametersStructured = listOf()
-                        ),
-                        ToolPrompt(
-                            name = "run_ui_subagent",
-                            description = "Run a lightweight UI automation subagent.",
-                            parametersStructured =
-                                listOf(
-                                    ToolParameterSchema(
-                                        name = "intent",
-                                        type = "string",
-                                        description = "task description",
-                                        required = true
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "max_steps",
-                                        type = "integer",
-                                        description = "optional",
-                                        required = false,
-                                        default = "20"
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "agent_id",
-                                        type = "string",
-                                        description = "optional, reuse agent session id. If omitted or 'default', uses the main screen. If provided and not 'default', the requested virtual screen session must be active/available; otherwise the run fails.",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "target_app",
-                                        type = "string",
-                                        description = "optional, target app package name",
-                                        required = false
-                                    )
-                                )
-                        )
                     )
             ),
             SystemToolPromptCategory(
@@ -1602,971 +666,12 @@ object SystemToolPromptsInternal {
                                     )
                                 )
                         ),
-                        ToolPrompt(
-                            name = "get_speech_services_config",
-                            description = "Get current TTS/STT speech services configuration.",
-                            parametersStructured = listOf()
-                        ),
-                        ToolPrompt(
-                            name = "set_speech_services_config",
-                            description = "Update TTS/STT speech services configuration fields.",
-                            parametersStructured =
-                                listOf(
-                                    ToolParameterSchema(
-                                        name = "tts_service_type",
-                                        type = "string",
-                                        description = "optional, SIMPLE_TTS/HTTP_TTS/OPENAI_WS_TTS/SILICONFLOW_TTS/MINIMAX_TTS/MIMO_TTS/DOUBAO_TTS/OPENAI_TTS/VITS_TTS",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "tts_url_template",
-                                        type = "string",
-                                        description = "optional, endpoint URL template for HTTP-style TTS providers",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "tts_api_key",
-                                        type = "string",
-                                        description = "optional, TTS API key",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "tts_headers",
-                                        type = "string",
-                                        description = "optional, HTTP-style TTS headers JSON object string",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "tts_http_method",
-                                        type = "string",
-                                        description = "optional, GET/POST",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "tts_request_body",
-                                        type = "string",
-                                        description = "optional, TTS POST body template",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "tts_content_type",
-                                        type = "string",
-                                        description = "optional, TTS content type",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "tts_locale",
-                                        type = "string",
-                                        description = "optional, TTS locale tag such as zh-CN or en-US",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "tts_voice_id",
-                                        type = "string",
-                                        description = "optional, TTS voice id. For MIMO voiceclone, this may be the full data:audio/...;base64,... audio sample",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "tts_model_name",
-                                        type = "string",
-                                        description = "optional, TTS model name",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "tts_response_pipeline",
-                                        type = "string",
-                                        description = "optional, HTTP TTS response pipeline JSON array string",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "tts_vits_package_path",
-                                        type = "string",
-                                        description = "optional, local VITS/Piper TTS package path; accepts a .zip file or extracted package directory",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "tts_vits_speaker_id",
-                                        type = "string",
-                                        description = "optional, numeric speaker id for VITS/Piper TTS packages that require it",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "tts_vits_options",
-                                        type = "string",
-                                        description = "optional, VITS/Piper TTS package options JSON object string, such as sample_rate/frontend/text_mode/input names",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "tts_cleaner_regexs",
-                                        type = "string",
-                                        description = "optional, TTS cleaner regex list JSON array string",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "tts_speech_rate",
-                                        type = "number",
-                                        description = "optional, TTS speech rate",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "tts_pitch",
-                                        type = "number",
-                                        description = "optional, TTS pitch",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "stt_service_type",
-                                        type = "string",
-                                        description = "optional, SHERPA_NCNN/OPENAI_STT/DEEPGRAM_STT",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "stt_endpoint_url",
-                                        type = "string",
-                                        description = "optional, STT endpoint URL",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "stt_api_key",
-                                        type = "string",
-                                        description = "optional, STT API key",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "stt_model_name",
-                                        type = "string",
-                                        description = "optional, STT model name",
-                                        required = false
-                                    )
-                                )
-                        ),
-                        ToolPrompt(
-                            name = "test_tts_playback",
-                            description = "Play one TTS test utterance using the current speech-service configuration.",
-                            parametersStructured =
-                                listOf(
-                                    ToolParameterSchema(
-                                        name = "text",
-                                        type = "string",
-                                        description = "required, text to play once via the current TTS service",
-                                        required = true
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "interrupt",
-                                        type = "boolean",
-                                        description = "optional, whether to interrupt current playback first",
-                                        required = false,
-                                        default = "true"
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "speech_rate",
-                                        type = "number",
-                                        description = "optional, override speech rate for this test only",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "pitch",
-                                        type = "number",
-                                        description = "optional, override pitch for this test only",
-                                        required = false
-                                    )
-                                )
-                        ),
-                        ToolPrompt(
-                            name = "list_model_configs",
-                            description = "List all model configs and function-to-config bindings.",
-                            parametersStructured = listOf()
-                        ),
-                        ToolPrompt(
-                            name = "create_model_config",
-                            description = "Create a model config. Optional fields can be provided at creation.",
-                            parametersStructured =
-                                listOf(
-                                    ToolParameterSchema(
-                                        name = "name",
-                                        type = "string",
-                                        description = "optional, config display name",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "api_provider_type",
-                                        type = "string",
-                                        description = "optional, provider enum name (e.g. OPENAI_GENERIC/OPENAI_LOCAL/OPENAI_RESPONSES_GENERIC/DEEPSEEK/MIMO/GEMINI_GENERIC/LMSTUDIO/OLLAMA/MNN/LLAMA_CPP)",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "api_endpoint",
-                                        type = "string",
-                                        description = "optional, API endpoint URL",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "api_key",
-                                        type = "string",
-                                        description = "optional, API key",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "model_name",
-                                        type = "string",
-                                        description = "optional, model name; multiple models can be comma-separated",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "max_tokens_enabled",
-                                        type = "boolean",
-                                        description = "optional, enable max_tokens parameter",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "max_tokens",
-                                        type = "integer",
-                                        description = "optional, max_tokens value",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "temperature_enabled",
-                                        type = "boolean",
-                                        description = "optional, enable temperature parameter",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "temperature",
-                                        type = "number",
-                                        description = "optional, temperature value",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "top_p_enabled",
-                                        type = "boolean",
-                                        description = "optional, enable top_p parameter",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "top_p",
-                                        type = "number",
-                                        description = "optional, top_p value",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "top_k_enabled",
-                                        type = "boolean",
-                                        description = "optional, enable top_k parameter",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "top_k",
-                                        type = "integer",
-                                        description = "optional, top_k value",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "presence_penalty_enabled",
-                                        type = "boolean",
-                                        description = "optional, enable presence_penalty parameter",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "presence_penalty",
-                                        type = "number",
-                                        description = "optional, presence_penalty value",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "frequency_penalty_enabled",
-                                        type = "boolean",
-                                        description = "optional, enable frequency_penalty parameter",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "frequency_penalty",
-                                        type = "number",
-                                        description = "optional, frequency_penalty value",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "repetition_penalty_enabled",
-                                        type = "boolean",
-                                        description = "optional, enable repetition_penalty parameter",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "repetition_penalty",
-                                        type = "number",
-                                        description = "optional, repetition_penalty value",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "context_length",
-                                        type = "number",
-                                        description = "optional, base context length",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "max_context_length",
-                                        type = "number",
-                                        description = "optional, max context length",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "enable_max_context_mode",
-                                        type = "boolean",
-                                        description = "optional, use max_context_length as active context",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "summary_token_threshold",
-                                        type = "number",
-                                        description = "optional, token-ratio threshold for context summary trigger (0~1)",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "enable_summary",
-                                        type = "boolean",
-                                        description = "optional, enable context summary",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "enable_summary_by_message_count",
-                                        type = "boolean",
-                                        description = "optional, enable summary trigger by message count",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "summary_message_count_threshold",
-                                        type = "integer",
-                                        description = "optional, message-count threshold for summary trigger",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "custom_parameters",
-                                        type = "string",
-                                        description = "optional, custom parameters JSON array string",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "custom_headers",
-                                        type = "string",
-                                        description = "optional, custom request headers JSON object string",
-                                        required = false
-                                    )
-                                )
-                        ),
-                        ToolPrompt(
-                            name = "update_model_config",
-                            description = "Update fields of an existing model config by config_id.",
-                            parametersStructured =
-                                listOf(
-                                    ToolParameterSchema(
-                                        name = "config_id",
-                                        type = "string",
-                                        description = "target model config id",
-                                        required = true
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "name",
-                                        type = "string",
-                                        description = "optional, config display name",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "api_provider_type",
-                                        type = "string",
-                                        description = "optional, provider enum name",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "api_endpoint",
-                                        type = "string",
-                                        description = "optional, API endpoint URL",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "api_key",
-                                        type = "string",
-                                        description = "optional, API key",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "model_name",
-                                        type = "string",
-                                        description = "optional, model name; multiple models can be comma-separated",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "max_tokens_enabled",
-                                        type = "boolean",
-                                        description = "optional, enable max_tokens parameter",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "max_tokens",
-                                        type = "integer",
-                                        description = "optional, max_tokens value",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "temperature_enabled",
-                                        type = "boolean",
-                                        description = "optional, enable temperature parameter",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "temperature",
-                                        type = "number",
-                                        description = "optional, temperature value",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "top_p_enabled",
-                                        type = "boolean",
-                                        description = "optional, enable top_p parameter",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "top_p",
-                                        type = "number",
-                                        description = "optional, top_p value",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "top_k_enabled",
-                                        type = "boolean",
-                                        description = "optional, enable top_k parameter",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "top_k",
-                                        type = "integer",
-                                        description = "optional, top_k value",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "presence_penalty_enabled",
-                                        type = "boolean",
-                                        description = "optional, enable presence_penalty parameter",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "presence_penalty",
-                                        type = "number",
-                                        description = "optional, presence_penalty value",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "frequency_penalty_enabled",
-                                        type = "boolean",
-                                        description = "optional, enable frequency_penalty parameter",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "frequency_penalty",
-                                        type = "number",
-                                        description = "optional, frequency_penalty value",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "repetition_penalty_enabled",
-                                        type = "boolean",
-                                        description = "optional, enable repetition_penalty parameter",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "repetition_penalty",
-                                        type = "number",
-                                        description = "optional, repetition_penalty value",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "context_length",
-                                        type = "number",
-                                        description = "optional, base context length",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "max_context_length",
-                                        type = "number",
-                                        description = "optional, max context length",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "enable_max_context_mode",
-                                        type = "boolean",
-                                        description = "optional, use max_context_length as active context",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "summary_token_threshold",
-                                        type = "number",
-                                        description = "optional, token-ratio threshold for context summary trigger (0~1)",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "enable_summary",
-                                        type = "boolean",
-                                        description = "optional, enable context summary",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "enable_summary_by_message_count",
-                                        type = "boolean",
-                                        description = "optional, enable summary trigger by message count",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "summary_message_count_threshold",
-                                        type = "integer",
-                                        description = "optional, message-count threshold for summary trigger",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "custom_parameters",
-                                        type = "string",
-                                        description = "optional, custom parameters JSON array string",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "custom_headers",
-                                        type = "string",
-                                        description = "optional, custom request headers JSON object string",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "enable_direct_image_processing",
-                                        type = "boolean",
-                                        description = "optional, enable direct image processing",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "enable_direct_audio_processing",
-                                        type = "boolean",
-                                        description = "optional, enable direct audio processing",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "enable_direct_video_processing",
-                                        type = "boolean",
-                                        description = "optional, enable direct video processing",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "enable_google_search",
-                                        type = "boolean",
-                                        description = "optional, Gemini grounding switch",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "enable_claude_1h_prompt_cache",
-                                        type = "boolean",
-                                        description = "optional, Claude 1-hour prompt cache switch",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "enable_tool_call",
-                                        type = "boolean",
-                                        description = "optional, enable provider-native tool call",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "mnn_forward_type",
-                                        type = "integer",
-                                        description = "optional, MNN forward type",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "mnn_thread_count",
-                                        type = "integer",
-                                        description = "optional, MNN thread count",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "llama_thread_count",
-                                        type = "integer",
-                                        description = "optional, llama.cpp thread count",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "llama_context_size",
-                                        type = "integer",
-                                        description = "optional, llama.cpp context size",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "llama_gpu_layers",
-                                        type = "integer",
-                                        description = "optional, llama.cpp GPU layer count",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "request_limit_per_minute",
-                                        type = "integer",
-                                        description = "optional, requests-per-minute limit (0 = unlimited)",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "max_concurrent_requests",
-                                        type = "integer",
-                                        description = "optional, max concurrent requests (0 = unlimited)",
-                                        required = false
-                                    )
-                                )
-                        ),
-                        ToolPrompt(
-                            name = "delete_model_config",
-                            description = "Delete a model config by config_id (default config cannot be deleted).",
-                            parametersStructured =
-                                listOf(
-                                    ToolParameterSchema(
-                                        name = "config_id",
-                                        type = "string",
-                                        description = "target model config id",
-                                        required = true
-                                    )
-                                )
-                        ),
-                        ToolPrompt(
-                            name = "list_function_model_configs",
-                            description = "List function model bindings only (function_type -> config_id + model_index).",
-                            parametersStructured = listOf()
-                        ),
-                        ToolPrompt(
-                            name = "get_function_model_config",
-                            description = "Get the single model config bound to one function_type.",
-                            parametersStructured =
-                                listOf(
-                                    ToolParameterSchema(
-                                        name = "function_type",
-                                        type = "string",
-                                        description = "function type enum name (CHAT/SUMMARY/MEMORY/UI_CONTROLLER/TRANSLATION/GREP/IMAGE_RECOGNITION/AUDIO_RECOGNITION/VIDEO_RECOGNITION)",
-                                        required = true
-                                    )
-                                )
-                        ),
-                        ToolPrompt(
-                            name = "set_function_model_config",
-                            description = "Bind one function type to a model config (and optional model_index).",
-                            parametersStructured =
-                                listOf(
-                                    ToolParameterSchema(
-                                        name = "function_type",
-                                        type = "string",
-                                        description = "function type enum name (CHAT/SUMMARY/MEMORY/UI_CONTROLLER/TRANSLATION/GREP/IMAGE_RECOGNITION/AUDIO_RECOGNITION/VIDEO_RECOGNITION)",
-                                        required = true
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "config_id",
-                                        type = "string",
-                                        description = "target model config id",
-                                        required = true
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "model_index",
-                                        type = "integer",
-                                        description = "optional, selected model index when model_name contains multiple models",
-                                        required = false,
-                                        default = "0"
-                                    )
-                                )
-                        ),
-                        ToolPrompt(
-                            name = "test_model_config_connection",
-                            description = "Run the same model-config connection checks as settings UI for a given config_id.",
-                            parametersStructured =
-                                listOf(
-                                    ToolParameterSchema(
-                                        name = "config_id",
-                                        type = "string",
-                                        description = "target model config id",
-                                        required = true
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "model_index",
-                                        type = "integer",
-                                        description = "optional, selected model index when model_name contains multiple models",
-                                        required = false,
-                                        default = "0"
-                                    )
-                                )
-                        )
                     )
             ),
             SystemToolPromptCategory(
                 categoryName = "Internal System Tools",
                 tools =
                     listOf(
-                        ToolPrompt(
-                            name = "close_all_virtual_displays",
-                            description = "Close all virtual display overlays.",
-                            parametersStructured = listOf()
-                        ),
-                        ToolPrompt(
-                            name = "modify_system_setting",
-                            description = "Modify a system setting.",
-                            parametersStructured =
-                                listOf(
-                                    ToolParameterSchema(
-                                        name = "setting",
-                                        type = "string",
-                                        description = "setting key (alias: key)",
-                                        required = true
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "value",
-                                        type = "string",
-                                        description = "setting value",
-                                        required = true
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "namespace",
-                                        type = "string",
-                                        description = "optional, system/secure/global",
-                                        required = false,
-                                        default = "system"
-                                    )
-                                )
-                        ),
-                        ToolPrompt(
-                            name = "get_system_setting",
-                            description = "Get a system setting.",
-                            parametersStructured =
-                                listOf(
-                                    ToolParameterSchema(
-                                        name = "setting",
-                                        type = "string",
-                                        description = "setting key (alias: key)",
-                                        required = true
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "namespace",
-                                        type = "string",
-                                        description = "optional, system/secure/global",
-                                        required = false,
-                                        default = "system"
-                                    )
-                                )
-                        ),
-                        ToolPrompt(
-                            name = "install_app",
-                            description = "Request installing an APK.",
-                            parametersStructured =
-                                listOf(
-                                    ToolParameterSchema(
-                                        name = "path",
-                                        type = "string",
-                                        description = "APK file path (alias: path)",
-                                        required = true
-                                    )
-                                )
-                        ),
-                        ToolPrompt(
-                            name = "uninstall_app",
-                            description = "Request uninstalling an app.",
-                            parametersStructured =
-                                listOf(
-                                    ToolParameterSchema(
-                                        name = "package_name",
-                                        type = "string",
-                                        description = "app package name",
-                                        required = true
-                                    )
-                                )
-                        ),
-                        ToolPrompt(
-                            name = "list_installed_apps",
-                            description = "List installed apps.",
-                            parametersStructured =
-                                listOf(
-                                    ToolParameterSchema(
-                                        name = "include_system_apps",
-                                        type = "boolean",
-                                        description = "optional",
-                                        required = false,
-                                        default = "false"
-                                    )
-                                )
-                        ),
-                        ToolPrompt(
-                            name = "start_app",
-                            description = "Start an app.",
-                            parametersStructured =
-                                listOf(
-                                    ToolParameterSchema(
-                                        name = "package_name",
-                                        type = "string",
-                                        description = "app package name",
-                                        required = true
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "activity",
-                                        type = "string",
-                                        description = "optional, activity class name",
-                                        required = false
-                                    )
-                                )
-                        ),
-                        ToolPrompt(
-                            name = "stop_app",
-                            description = "Stop an app background process.",
-                            parametersStructured =
-                                listOf(
-                                    ToolParameterSchema(
-                                        name = "package_name",
-                                        type = "string",
-                                        description = "app package name",
-                                        required = true
-                                    )
-                                )
-                        ),
-                        ToolPrompt(
-                            name = "get_notifications",
-                            description = "Get device notifications.",
-                            parametersStructured =
-                                listOf(
-                                    ToolParameterSchema(
-                                        name = "limit",
-                                        type = "integer",
-                                        description = "optional",
-                                        required = false,
-                                        default = "10"
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "include_ongoing",
-                                        type = "boolean",
-                                        description = "optional",
-                                        required = false,
-                                        default = "false"
-                                    )
-                                )
-                        ),
-                        ToolPrompt(
-                            name = "get_app_usage_time",
-                            description = "Get foreground app usage time from Android Usage Access. If permission is missing, ask the user to grant Usage Access first.",
-                            parametersStructured =
-                                listOf(
-                                    ToolParameterSchema(
-                                        name = "package_name",
-                                        type = "string",
-                                        description = "optional, exact app package name to query",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "since_hours",
-                                        type = "integer",
-                                        description = "optional, look back this many hours",
-                                        required = false,
-                                        default = "24"
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "limit",
-                                        type = "integer",
-                                        description = "optional, max apps to return when package_name is not provided",
-                                        required = false,
-                                        default = "10"
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "include_system_apps",
-                                        type = "boolean",
-                                        description = "optional, include system apps when package_name is not provided",
-                                        required = false,
-                                        default = "false"
-                                    )
-                                )
-                        ),
-                        ToolPrompt(
-                            name = "toast",
-                            description = "Show a short toast message on the device.",
-                            parametersStructured =
-                                listOf(
-                                    ToolParameterSchema(
-                                        name = "message",
-                                        type = "string",
-                                        description = "toast text",
-                                        required = true
-                                    )
-                                )
-                        ),
-                        ToolPrompt(
-                            name = "send_notification",
-                            description = "Send a notification using the AI reply completion notification channel.",
-                            parametersStructured =
-                                listOf(
-                                    ToolParameterSchema(
-                                        name = "title",
-                                        type = "string",
-                                        description = "optional",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "message",
-                                        type = "string",
-                                        description = "notification body",
-                                        required = true
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "chat_id",
-                                        type = "string",
-                                        description = "optional, chat session id to open when the notification is tapped",
-                                        required = false
-                                    )
-                                )
-                        ),
-                        ToolPrompt(
-                            name = "get_device_location",
-                            description = "Get device location.",
-                            parametersStructured =
-                                listOf(
-                                    ToolParameterSchema(
-                                        name = "timeout",
-                                        type = "integer",
-                                        description = "optional, seconds",
-                                        required = false,
-                                        default = "10"
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "high_accuracy",
-                                        type = "boolean",
-                                        description = "optional",
-                                        required = false,
-                                        default = "false"
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "include_address",
-                                        type = "boolean",
-                                        description = "optional",
-                                        required = false,
-                                        default = "true"
-                                    )
-                                )
-                        ),
-                        ToolPrompt(
-                            name = "request_bluetooth_permission",
-                            description = "Request Bluetooth nearby devices permission.",
-                            parametersStructured = listOf()
-                        ),
-                        ToolPrompt(
-                            name = "get_bluetooth_state",
-                            description = "Get Bluetooth adapter state.",
-                            parametersStructured = listOf()
-                        ),
-                        ToolPrompt(
-                            name = "request_enable_bluetooth",
-                            description = "Open the system dialog to enable Bluetooth.",
-                            parametersStructured = listOf()
-                        ),
-                        ToolPrompt(
-                            name = "list_bluetooth_bonded_devices",
-                            description = "List bonded Bluetooth devices.",
-                            parametersStructured = listOf()
-                        ),
-                        ToolPrompt(
-                            name = "scan_bluetooth_devices",
-                            description = "Scan nearby Bluetooth classic and BLE devices.",
-                            parametersStructured =
-                                listOf(
-                                    ToolParameterSchema("duration_ms", "integer", "optional, scan duration in milliseconds", false, "10000"),
-                                    ToolParameterSchema("include_ble", "boolean", "optional, include BLE scan", false, "true")
-                                )
-                        ),
                         ToolPrompt(
                             name = "ffmpeg_info",
                             description = "Get FFmpeg information.",
@@ -2631,6 +736,183 @@ object SystemToolPromptsInternal {
                 categoryName = "内部工具",
                 tools =
                     listOf(
+                        ToolPrompt(
+                            name = "fs",
+                            description = "文件操作：读、写、移动、复制、压缩解压、打开、分享、增量编辑、存在性、信息、删除。",
+                            parametersStructured =
+                                listOf(
+                                    ToolParameterSchema(
+                                        name = "action",
+                                        type = "string",
+                                        description = "read | read_binary | write | write_binary | exists | info | move | copy | zip | unzip | open | share | apply | delete",
+                                        required = true
+                                    ),
+                                    ToolParameterSchema(
+                                        name = "args",
+                                        type = "string",
+                                        description = "JSON object of the underlying tool's parameters, passed through verbatim",
+                                        required = false
+                                    ),
+                                ),
+                            details = """
+`args` 会原样作为对应旧工具的参数传下去，例如 {"path":"/sdcard/a.txt","environment":"android"}。
+read→read_file_full，write→write_file，move→move_file，zip→zip_files，apply→apply_file，delete→delete_file。
+"""
+                        ),
+                        ToolPrompt(
+                            name = "memory",
+                            description = "长期记忆：创建、更新、删除、关联、查询关联、更新用户画像。",
+                            parametersStructured =
+                                listOf(
+                                    ToolParameterSchema(
+                                        name = "action",
+                                        type = "string",
+                                        description = "create | update | delete | link | links | profile",
+                                        required = true
+                                    ),
+                                    ToolParameterSchema(
+                                        name = "args",
+                                        type = "string",
+                                        description = "JSON object of the underlying tool's parameters, passed through verbatim",
+                                        required = false
+                                    ),
+                                ),
+                            details = """
+`args` 原样透传：create→create_memory，link→link_memories，links→query_memory_links，profile→update_user_profile。
+"""
+                        ),
+                        ToolPrompt(
+                            name = "chat",
+                            description = "会话管理：列出/查找/切换/新建/删除/重命名会话，发消息、读消息、角色卡、Agent 状态。",
+                            parametersStructured =
+                                listOf(
+                                    ToolParameterSchema(
+                                        name = "action",
+                                        type = "string",
+                                        description = "list | find | switch | create | delete | rename | send | messages | messages_range | cards | status | start | stop",
+                                        required = true
+                                    ),
+                                    ToolParameterSchema(
+                                        name = "args",
+                                        type = "string",
+                                        description = "JSON object of the underlying tool's parameters, passed through verbatim",
+                                        required = false
+                                    ),
+                                ),
+                            details = """
+`args` 原样透传：list→list_chats，send→send_message_to_ai，messages→get_chat_messages，cards→list_character_cards。
+"""
+                        ),
+                        ToolPrompt(
+                            name = "workflow",
+                            description = "工作流：列出/获取/创建/更新/补丁/启用/停用/删除/触发。",
+                            parametersStructured =
+                                listOf(
+                                    ToolParameterSchema(
+                                        name = "action",
+                                        type = "string",
+                                        description = "list | get | create | update | patch | enable | disable | delete | trigger",
+                                        required = true
+                                    ),
+                                    ToolParameterSchema(
+                                        name = "args",
+                                        type = "string",
+                                        description = "JSON object of the underlying tool's parameters, passed through verbatim",
+                                        required = false
+                                    ),
+                                ),
+                            details = """
+`args` 原样透传。enable/disable 需要 workflow id。
+"""
+                        ),
+                        ToolPrompt(
+                            name = "model_config",
+                            description = "模型配置：列出/创建/更新/删除模型，功能模型绑定，连通性测试。",
+                            parametersStructured =
+                                listOf(
+                                    ToolParameterSchema(
+                                        name = "action",
+                                        type = "string",
+                                        description = "list | create | update | delete | test | list_function | get_function | set_function",
+                                        required = true
+                                    ),
+                                    ToolParameterSchema(
+                                        name = "args",
+                                        type = "string",
+                                        description = "JSON object of the underlying tool's parameters, passed through verbatim",
+                                        required = false
+                                    ),
+                                ),
+                            details = """
+`args` 原样透传。test 需要模型配置 id。
+"""
+                        ),
+                        ToolPrompt(
+                            name = "android",
+                            description = "安卓系统控制：设备信息、Intent、广播、系统设置、应用安装卸载启停、通知、使用时长、定位。",
+                            parametersStructured =
+                                listOf(
+                                    ToolParameterSchema(
+                                        name = "action",
+                                        type = "string",
+                                        description = "info | intent | broadcast | setting_get | setting_set | install | uninstall | apps | start_app | stop_app | notifications | notify | toast | usage | location | close_virtual_display",
+                                        required = true
+                                    ),
+                                    ToolParameterSchema(
+                                        name = "args",
+                                        type = "string",
+                                        description = "JSON object of the underlying tool's parameters, passed through verbatim",
+                                        required = false
+                                    ),
+                                ),
+                            details = """
+`args` 原样透传。install/uninstall 需要 path 或 package。
+"""
+                        ),
+                        ToolPrompt(
+                            name = "speech",
+                            description = "语音服务配置与 TTS 测试。",
+                            parametersStructured =
+                                listOf(
+                                    ToolParameterSchema(
+                                        name = "action",
+                                        type = "string",
+                                        description = "get | set | test_tts",
+                                        required = true
+                                    ),
+                                    ToolParameterSchema(
+                                        name = "args",
+                                        type = "string",
+                                        description = "JSON object of the underlying tool's parameters, passed through verbatim",
+                                        required = false
+                                    ),
+                                ),
+                            details = """
+get→get_speech_services_config，set→set_speech_services_config，test_tts→test_tts_playback。
+"""
+                        ),
+                        ToolPrompt(
+                            name = "ui",
+                            description = "屏幕 UI 自动化：页面快照、点击、长按、滑动、按元素点击、输入、按键、截图、UI 子代理。",
+                            parametersStructured =
+                                listOf(
+                                    ToolParameterSchema(
+                                        name = "action",
+                                        type = "string",
+                                        description = "snapshot | tap | long_press | swipe | click | input | key | screenshot | agent",
+                                        required = true
+                                    ),
+                                    ToolParameterSchema(
+                                        name = "args",
+                                        type = "string",
+                                        description = "JSON object of the underlying tool's parameters, passed through verbatim",
+                                        required = false
+                                    ),
+                                ),
+                            details = """
+先 `snapshot` 拿元素信息再操作。`args` 原样透传。
+"""
+                        ),
                         ToolPrompt(
                             name = "shell",
                             description = "在设备（Android）或 Linux 容器中执行 shell 命令；交互式终端会话也由本工具驱动。",
@@ -2871,48 +1153,6 @@ object SystemToolPromptsInternal {
 """
                         ),
                         ToolPrompt(
-                            name = "execute_shell",
-                            description = "执行设备 Shell 命令。",
-                            parametersStructured =
-                                listOf(
-                                    ToolParameterSchema(
-                                        name = "command",
-                                        type = "string",
-                                        description = "要执行的命令",
-                                        required = true
-                                    )
-                                )
-                        ),
-                        ToolPrompt(
-                            name = "apply_file",
-                            description = "通过查找并替换/删除匹配的内容块来编辑文件。",
-                            parametersStructured =
-                                listOf(
-                                    ToolParameterSchema(name = "path", type = "string", description = "文件路径", required = true),
-                                    ToolParameterSchema(name = "environment", type = "string", description = "可选，同 read_file 的 environment", required = false),
-                                    ToolParameterSchema(name = "type", type = "string", description = "操作类型：replace | delete | create", required = true),
-                                    ToolParameterSchema(name = "old", type = "string", description = "用于匹配/替换/删除的原始内容（replace/delete必填）", required = false),
-                                    ToolParameterSchema(name = "new", type = "string", description = "要插入的新内容（replace/create必填）", required = false)
-                                ),
-                            details = """
-  - **工作原理**:
-    - 工具会在文件当前内容中对 `old` 做最佳的模糊匹配（不依赖行号），然后执行指定操作。
-    - 你可以多次调用本工具，对同一个文件做多处独立修改。
-
-  - **参数**:
-    - `type`:
-      - `replace`: 用 `new` 替换匹配到的 `old`
-      - `delete`: 删除匹配到的 `old`
-      - `create`: 当文件不存在时创建文件（用 `new` 作为完整文件内容）
-    - `old`: `replace` / `delete` 必填
-    - `new`: `replace` / `create` 必填
-
-  - **关键规则**:
-    1. **如果需要重写整个已存在文件**：不要用 apply_file 直接覆盖。请先 `delete_file`，再使用 `apply_file` 且 `type=create`。
-    2. **如果需要修改已存在文件**：必须用 `type=replace`（或 `type=delete`）并提供 `old/new`（或 `old`）。不要删除整个文件再重写。
-"""
-                        ),
-                        ToolPrompt(
                             name = "calculate",
                             description = "计算数学表达式。",
                             parametersStructured =
@@ -2925,191 +1165,12 @@ object SystemToolPromptsInternal {
                                     )
                                 )
                         ),
-                        ToolPrompt(
-                            name = "execute_intent",
-                            description = "执行 Android Intent（activity/broadcast/service）。",
-                            parametersStructured =
-                                listOf(
-                                    ToolParameterSchema(
-                                        name = "action",
-                                        type = "string",
-                                        description = "可选，Intent action",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "uri",
-                                        type = "string",
-                                        description = "可选，data URI",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "package",
-                                        type = "string",
-                                        description = "可选，包名",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "component",
-                                        type = "string",
-                                        description = "可选，\"package/class\" 格式",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "type",
-                                        type = "string",
-                                        description = "可选，activity/broadcast/service",
-                                        required = false,
-                                        default = "activity"
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "flags",
-                                        type = "string",
-                                        description = "可选，flag 整数数组 JSON 字符串（或单个整数）",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "extras",
-                                        type = "string",
-                                        description = "可选，extras 的 JSON 对象字符串",
-                                        required = false
-                                    )
-                                )
-                        ),
-                        ToolPrompt(
-                            name = "send_broadcast",
-                            description = "发送广播 Intent。",
-                            parametersStructured =
-                                listOf(
-                                    ToolParameterSchema(
-                                        name = "action",
-                                        type = "string",
-                                        description = "必填，广播 action",
-                                        required = true
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "uri",
-                                        type = "string",
-                                        description = "可选，data URI",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "package",
-                                        type = "string",
-                                        description = "可选，包名",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "component",
-                                        type = "string",
-                                        description = "可选，\"package/class\" 格式",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "extras",
-                                        type = "string",
-                                        description = "可选，extras 的 JSON 对象字符串",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "extra_key",
-                                        type = "string",
-                                        description = "可选，单个字符串 extra 的 key",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "extra_value",
-                                        type = "string",
-                                        description = "可选，单个字符串 extra 的 value",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "extra_key2",
-                                        type = "string",
-                                        description = "可选，第二个字符串 extra 的 key",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "extra_value2",
-                                        type = "string",
-                                        description = "可选，第二个字符串 extra 的 value",
-                                        required = false
-                                    )
-                                )
-                        ),
-                        ToolPrompt(
-                            name = "device_info",
-                            description = "获取设备信息。",
-                            parametersStructured = listOf()
-                        )
                     )
             ),
             SystemToolPromptCategory(
                 categoryName = "拓展记忆工具",
                 tools =
                     listOf(
-                        ToolPrompt(
-                            name = "create_memory",
-                            description = "在记忆库中创建新的记忆节点。当你想保存重要信息供将来参考时使用。",
-                            parametersStructured = listOf(
-                                ToolParameterSchema(name = "title", type = "string", description = "必需, 字符串", required = true),
-                                ToolParameterSchema(name = "content", type = "string", description = "必需, 字符串", required = true),
-                                ToolParameterSchema(name = "content_type", type = "string", description = "可选", required = false, default = "\"text/plain\""),
-                                ToolParameterSchema(name = "source", type = "string", description = "可选", required = false, default = "\"ai_created\""),
-                                ToolParameterSchema(name = "folder_path", type = "string", description = "可选", required = false, default = "\"\""),
-                                ToolParameterSchema(name = "tags", type = "string", description = "可选, 逗号分隔的字符串", required = false)
-                            )
-                        ),
-                        ToolPrompt(
-                            name = "update_memory",
-                            description = "通过标题更新现有的记忆节点。用于修改现有记忆的内容或元数据。",
-                            parametersStructured = listOf(
-                                ToolParameterSchema(name = "old_title", type = "string", description = "必需, 字符串，用于识别记忆", required = true),
-                                ToolParameterSchema(name = "new_title", type = "string", description = "可选, 字符串, 重命名时的新标题", required = false),
-                                ToolParameterSchema(name = "content", type = "string", description = "可选, 字符串", required = false),
-                                ToolParameterSchema(name = "content_type", type = "string", description = "可选, 字符串", required = false),
-                                ToolParameterSchema(name = "source", type = "string", description = "可选, 字符串", required = false),
-                                ToolParameterSchema(name = "credibility", type = "number", description = "可选, 浮点数 0-1", required = false),
-                                ToolParameterSchema(name = "importance", type = "number", description = "可选, 浮点数 0-1", required = false),
-                                ToolParameterSchema(name = "folder_path", type = "string", description = "可选, 字符串", required = false),
-                                ToolParameterSchema(name = "tags", type = "string", description = "可选, 逗号分隔的字符串", required = false)
-                            )
-                        ),
-                        ToolPrompt(
-                            name = "delete_memory",
-                            description = "通过标题从记忆库中删除记忆节点。谨慎使用，此操作不可逆。",
-                            parametersStructured = listOf(
-                                ToolParameterSchema(name = "title", type = "string", description = "必需, 字符串，用于识别记忆", required = true)
-                            )
-                        ),
-                        ToolPrompt(
-                            name = "link_memories",
-                            description = "在记忆库中的两个记忆之间创建语义链接。用于建立相关概念、事实或信息片段之间的关系。这有助于构建知识图谱结构，以便更好地检索和理解记忆。",
-                            parametersStructured = listOf(
-                                ToolParameterSchema(name = "source_title", type = "string", description = "必需, 字符串, 源记忆的标题", required = true),
-                                ToolParameterSchema(name = "target_title", type = "string", description = "必需, 字符串, 目标记忆的标题", required = true),
-                                ToolParameterSchema(name = "link_type", type = "string", description = "可选, 字符串, 关系类型，如\"related\"（相关）、\"causes\"（导致）、\"explains\"（解释）、\"part_of\"（部分）、\"contradicts\"（矛盾）等", required = false, default = "\"related\""),
-                                ToolParameterSchema(name = "weight", type = "number", description = "可选, 浮点数 0.0-1.0, 链接强度，1.0表示最强", required = false, default = "0.7"),
-                                ToolParameterSchema(name = "description", type = "string", description = "可选, 字符串, 关于关系的额外上下文", required = false, default = "\"\"")
-                            )
-                        ),
-                        ToolPrompt(
-                            name = "query_memory_links",
-                            description = "查询记忆图谱中的链接。支持按 link_id、source_title、target_title、link_type 过滤。适合在更新/删除链接前先精确定位目标。",
-                            parametersStructured = listOf(
-                                ToolParameterSchema(name = "link_id", type = "integer", description = "可选, 精确链接ID", required = false),
-                                ToolParameterSchema(name = "source_title", type = "string", description = "可选, 源记忆精确标题", required = false),
-                                ToolParameterSchema(name = "target_title", type = "string", description = "可选, 目标记忆精确标题", required = false),
-                                ToolParameterSchema(name = "link_type", type = "string", description = "可选, 关系类型过滤", required = false),
-                                ToolParameterSchema(name = "limit", type = "integer", description = "可选, 整数 1-200, 返回链接数量上限", required = false, default = "20")
-                            )
-                        ),
-                        ToolPrompt(
-                            name = "update_user_profile",
-                            description = "在用户批准工具调用后替换当前记忆空间的 user.md。保留仍然有用的现有内容，并写入完整的 Markdown 文档。",
-                            parametersStructured = listOf(
-                                ToolParameterSchema(name = "markdown", type = "string", description = "必需，当前记忆空间 user.md 的完整内容，最多 12000 个字符", required = true)
-                            )
-                        )
                     )
             ),
             SystemToolPromptCategory(
@@ -3155,70 +1216,6 @@ object SystemToolPromptsInternal {
                 categoryName = "拓展文件工具",
                 tools =
                     listOf(
-                        ToolPrompt(
-                            name = "file_exists",
-                            description = "检查文件或目录是否存在。",
-                            parametersStructured = listOf(
-                                ToolParameterSchema(name = "path", type = "string", description = "目标路径", required = true)
-                            )
-                        ),
-                        ToolPrompt(
-                            name = "move_file",
-                            description = "移动或重命名文件或目录。",
-                            parametersStructured = listOf(
-                                ToolParameterSchema(name = "source", type = "string", description = "源路径", required = true),
-                                ToolParameterSchema(name = "destination", type = "string", description = "目标路径", required = true)
-                            )
-                        ),
-                        ToolPrompt(
-                            name = "copy_file",
-                            description = "复制文件或目录。支持Android和Linux之间的跨环境复制。",
-                            parametersStructured = listOf(
-                                ToolParameterSchema(name = "source", type = "string", description = "源路径", required = true),
-                                ToolParameterSchema(name = "destination", type = "string", description = "目标路径", required = true),
-                                ToolParameterSchema(name = "recursive", type = "boolean", description = "布尔值", required = false, default = "false"),
-                                ToolParameterSchema(name = "source_environment", type = "string", description = "可选，\"android\"或\"linux\"", required = false, default = "\"android\""),
-                                ToolParameterSchema(name = "dest_environment", type = "string", description = "可选，\"android\"或\"linux\"。跨环境复制（如Android → Linux或Linux → Android）时，需指定source_environment和dest_environment", required = false, default = "\"android\"")
-                            )
-                        ),
-                        ToolPrompt(
-                            name = "file_info",
-                            description = "获取文件或目录的详细信息，包括类型、大小、权限、所有者、组和最后修改时间。",
-                            parametersStructured = listOf(
-                                ToolParameterSchema(name = "path", type = "string", description = "目标路径", required = true)
-                            )
-                        ),
-                        ToolPrompt(
-                            name = "zip_files",
-                            description = "压缩文件或目录。",
-                            parametersStructured = listOf(
-                                ToolParameterSchema(name = "source", type = "string", description = "要压缩的路径", required = true),
-                                ToolParameterSchema(name = "destination", type = "string", description = "输出zip文件", required = true)
-                            )
-                        ),
-                        ToolPrompt(
-                            name = "unzip_files",
-                            description = "解压zip文件。",
-                            parametersStructured = listOf(
-                                ToolParameterSchema(name = "source", type = "string", description = "zip文件路径", required = true),
-                                ToolParameterSchema(name = "destination", type = "string", description = "解压路径", required = true)
-                            )
-                        ),
-                        ToolPrompt(
-                            name = "open_file",
-                            description = "使用系统默认应用程序打开文件。",
-                            parametersStructured = listOf(
-                                ToolParameterSchema(name = "path", type = "string", description = "文件路径", required = true)
-                            )
-                        ),
-                        ToolPrompt(
-                            name = "share_file",
-                            description = "与其他应用程序共享文件。",
-                            parametersStructured = listOf(
-                                ToolParameterSchema(name = "path", type = "string", description = "文件路径", required = true),
-                                ToolParameterSchema(name = "title", type = "string", description = "可选的共享标题", required = false, default = "\"Share File\"")
-                            )
-                        )
                     )
             ),
             SystemToolPromptCategory(
@@ -3280,884 +1277,24 @@ object SystemToolPromptsInternal {
                 categoryName = "工作流工具",
                 tools =
                     listOf(
-                        ToolPrompt(
-                            name = "get_all_workflows",
-                            description = "获取所有工作流列表。",
-                            parametersStructured = listOf()
-                        ),
-                        ToolPrompt(
-                            name = "create_workflow",
-                            description = "创建工作流。",
-                            parametersStructured =
-                                listOf(
-                                    ToolParameterSchema(
-                                        name = "name",
-                                        type = "string",
-                                        description = "工作流名称",
-                                        required = true
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "description",
-                                        type = "string",
-                                        description = "可选",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "nodes",
-                                        type = "string",
-                                        description = "可选，节点 JSON 数组字符串",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "connections",
-                                        type = "string",
-                                        description = "可选，连线 JSON 数组字符串",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "enabled",
-                                        type = "boolean",
-                                        description = "可选",
-                                        required = false,
-                                        default = "true"
-                                    )
-                                )
-                        ),
-                        ToolPrompt(
-                            name = "get_workflow",
-                            description = "获取工作流详情。",
-                            parametersStructured =
-                                listOf(
-                                    ToolParameterSchema(
-                                        name = "workflow_id",
-                                        type = "string",
-                                        description = "工作流 ID",
-                                        required = true
-                                    )
-                                )
-                        ),
-                        ToolPrompt(
-                            name = "update_workflow",
-                            description = "更新工作流。",
-                            parametersStructured =
-                                listOf(
-                                    ToolParameterSchema(
-                                        name = "workflow_id",
-                                        type = "string",
-                                        description = "工作流 ID",
-                                        required = true
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "name",
-                                        type = "string",
-                                        description = "可选",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "description",
-                                        type = "string",
-                                        description = "可选",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "nodes",
-                                        type = "string",
-                                        description = "可选，节点 JSON 数组字符串",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "connections",
-                                        type = "string",
-                                        description = "可选，连线 JSON 数组字符串",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "enabled",
-                                        type = "boolean",
-                                        description = "可选",
-                                        required = false
-                                    )
-                                )
-                        ),
-                        ToolPrompt(
-                            name = "patch_workflow",
-                            description = "差异更新工作流。",
-                            parametersStructured =
-                                listOf(
-                                    ToolParameterSchema(
-                                        name = "workflow_id",
-                                        type = "string",
-                                        description = "工作流 ID",
-                                        required = true
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "name",
-                                        type = "string",
-                                        description = "可选",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "description",
-                                        type = "string",
-                                        description = "可选",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "enabled",
-                                        type = "boolean",
-                                        description = "可选",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "node_patches",
-                                        type = "string",
-                                        description = "可选，节点 patch JSON 数组字符串",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "connection_patches",
-                                        type = "string",
-                                        description = "可选，连线 patch JSON 数组字符串",
-                                        required = false
-                                    )
-                                )
-                        ),
-                        ToolPrompt(
-                            name = "enable_workflow",
-                            description = "启用工作流。",
-                            parametersStructured =
-                                listOf(
-                                    ToolParameterSchema(
-                                        name = "workflow_id",
-                                        type = "string",
-                                        description = "工作流 ID",
-                                        required = true
-                                    )
-                                )
-                        ),
-                        ToolPrompt(
-                            name = "disable_workflow",
-                            description = "禁用工作流。",
-                            parametersStructured =
-                                listOf(
-                                    ToolParameterSchema(
-                                        name = "workflow_id",
-                                        type = "string",
-                                        description = "工作流 ID",
-                                        required = true
-                                    )
-                                )
-                        ),
-                        ToolPrompt(
-                            name = "delete_workflow",
-                            description = "删除工作流。",
-                            parametersStructured =
-                                listOf(
-                                    ToolParameterSchema(
-                                        name = "workflow_id",
-                                        type = "string",
-                                        description = "工作流 ID",
-                                        required = true
-                                    )
-                                )
-                        ),
-                        ToolPrompt(
-                            name = "trigger_workflow",
-                            description = "触发工作流执行。",
-                            parametersStructured =
-                                listOf(
-                                    ToolParameterSchema(
-                                        name = "workflow_id",
-                                        type = "string",
-                                        description = "工作流 ID",
-                                        required = true
-                                    )
-                                )
-                        )
                     )
             ),
             SystemToolPromptCategory(
                 categoryName = "对话工具",
                 tools =
                     listOf(
-                        ToolPrompt(
-                            name = "start_chat_service",
-                            description = "启动对话服务（悬浮窗）。",
-                            parametersStructured =
-                                listOf(
-                                    ToolParameterSchema(
-                                        name = "initial_mode",
-                                        type = "string",
-                                        description = "可选，初始悬浮模式：WINDOW, BALL, VOICE_BALL, FULLSCREEN, RESULT_DISPLAY, SCREEN_OCR",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "auto_enter_voice_chat",
-                                        type = "boolean",
-                                        description = "可选，为 true 时在打开 FULLSCREEN 时自动进入语音模式",
-                                        required = false,
-                                        default = "false"
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "wake_launched",
-                                        type = "boolean",
-                                        description = "可选，若由唤醒词启动则为 true，以便 UI 调整行为",
-                                        required = false,
-                                        default = "false"
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "timeout_ms",
-                                        type = "integer",
-                                        description = "可选，超时后自动关闭悬浮窗（毫秒），<=0 禁用自动关闭",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "keep_if_exists",
-                                        type = "boolean",
-                                        description = "可选，若服务已在运行则不强制切换悬浮窗模式",
-                                        required = false
-                                    )
-                                )
-                        ),
-                        ToolPrompt(
-                            name = "stop_chat_service",
-                            description = "停止对话服务（悬浮窗）。",
-                            parametersStructured = listOf()
-                        ),
-                        ToolPrompt(
-                            name = "create_new_chat",
-                            description = "创建新的对话。",
-                            parametersStructured =
-                                listOf(
-                                    ToolParameterSchema(
-                                        name = "group",
-                                        type = "string",
-                                        description = "新对话分组名（可选）",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "set_as_current_chat",
-                                        type = "boolean",
-                                        description = "可选，是否切换到新对话（默认 true）",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "character_card_id",
-                                        type = "string",
-                                        description = "可选，创建对话时绑定的角色卡 ID",
-                                        required = false
-                                    )
-                                )
-                        ),
-                        ToolPrompt(
-                            name = "list_chats",
-                            description = "列出所有对话（支持筛选与排序）。",
-                            parametersStructured =
-                                listOf(
-                                    ToolParameterSchema(
-                                        name = "query",
-                                        type = "string",
-                                        description = "可选，标题关键字筛选",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "match",
-                                        type = "string",
-                                        description = "可选，contains | exact | regex（默认 contains）",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "limit",
-                                        type = "integer",
-                                        description = "可选，最多返回条数（默认 50）",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "sort_by",
-                                        type = "string",
-                                        description = "可选，updatedAt | createdAt | messageCount（默认 updatedAt）",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "sort_order",
-                                        type = "string",
-                                        description = "可选，asc | desc（默认 desc）",
-                                        required = false
-                                    )
-                                )
-                        ),
-                        ToolPrompt(
-                            name = "find_chat",
-                            description = "按标题查找对话并返回其信息。",
-                            parametersStructured =
-                                listOf(
-                                    ToolParameterSchema(
-                                        name = "query",
-                                        type = "string",
-                                        description = "标题关键字/正则",
-                                        required = true
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "match",
-                                        type = "string",
-                                        description = "可选，contains | exact | regex（默认 contains）",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "index",
-                                        type = "integer",
-                                        description = "可选，选择第 N 个匹配（默认 0）",
-                                        required = false
-                                    )
-                                )
-                        ),
-                        ToolPrompt(
-                            name = "agent_status",
-                            description = "查询对话的输入处理状态。",
-                            parametersStructured =
-                                listOf(
-                                    ToolParameterSchema(
-                                        name = "chat_id",
-                                        type = "string",
-                                        description = "目标对话 ID",
-                                        required = true
-                                    )
-                                )
-                        ),
-                        ToolPrompt(
-                            name = "switch_chat",
-                            description = "切换到指定对话。",
-                            parametersStructured =
-                                listOf(
-                                    ToolParameterSchema(
-                                        name = "chat_id",
-                                        type = "string",
-                                        description = "目标对话 ID",
-                                        required = true
-                                    )
-                                )
-                        ),
-                        ToolPrompt(
-                            name = "update_chat_title",
-                            description = "更新对话标题。",
-                            parametersStructured =
-                                listOf(
-                                    ToolParameterSchema(
-                                        name = "chat_id",
-                                        type = "string",
-                                        description = "目标对话 ID",
-                                        required = true
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "title",
-                                        type = "string",
-                                        description = "新的对话标题",
-                                        required = true
-                                    )
-                                )
-                        ),
-                        ToolPrompt(
-                            name = "delete_chat",
-                            description = "按 ID 删除对话。",
-                            parametersStructured =
-                                listOf(
-                                    ToolParameterSchema(
-                                        name = "chat_id",
-                                        type = "string",
-                                        description = "目标对话 ID",
-                                        required = true
-                                    )
-                                )
-                        ),
-                        ToolPrompt(
-                            name = "send_message_to_ai",
-                            description = "向 AI 发送消息。",
-                            parametersStructured =
-                                listOf(
-                                    ToolParameterSchema(
-                                        name = "message",
-                                        type = "string",
-                                        description = "消息内容",
-                                        required = true
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "chat_id",
-                                        type = "string",
-                                        description = "可选，目标对话 ID",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "runtime",
-                                        type = "string",
-                                        description = "可选，本次发送使用的 runtime：main | floating（默认 floating）",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "role_card_id",
-                                        type = "string",
-                                        description = "可选，本次发送使用的角色卡 ID",
-                                        required = false
-                                    ),
-                                      ToolParameterSchema(
-                                          name = "sender_name",
-                                          type = "string",
-                                          description = "可选，当以用户身份发送时的显示名称",
-                                          required = false
-                                      ),
-                                      ToolParameterSchema(
-                                          name = "persist_turn",
-                                          type = "boolean",
-                                          description = "可选，本轮用户消息与 AI 回复是否持久化到聊天历史，默认 true",
-                                          required = false
-                                      ),
-                                      ToolParameterSchema(
-                                          name = "notify_reply",
-                                          type = "boolean",
-                                          description = "可选，覆盖本轮是否发送回复完成通知",
-                                          required = false
-                                      ),
-                                      ToolParameterSchema(
-                                          name = "hide_user_message",
-                                          type = "boolean",
-                                          description = "可选，仅在 UI 中隐藏用户消息正文并显示占位标记，同时保留原文进入历史与上下文",
-                                          required = false
-                                      ),
-                                      ToolParameterSchema(
-                                          name = "disable_warning",
-                                          type = "boolean",
-                                          description = "可选，关闭本轮 AI 生成的 warning 标记；为 true 时，依赖 warning 继续重试的分支会直接停止",
-                                          required = false
-                                      ),
-                                      ToolParameterSchema(
-                                          name = "timeout_ms",
-                                          type = "integer",
-                                          description = "可选，本次发送的最长等待时间（毫秒），覆盖响应流获取与 AI 回复等待；默认 180000",
-                                          required = false
-                                      )
-                                  )
-                        ),
-                        ToolPrompt(
-                            name = "list_character_cards",
-                            description = "列出所有角色卡。",
-                            parametersStructured = listOf()
-                        ),
-                        ToolPrompt(
-                            name = "get_chat_messages",
-                            description = "读取指定对话的消息内容（跨话题读取）。",
-                            parametersStructured =
-                                listOf(
-                                    ToolParameterSchema(
-                                        name = "chat_id",
-                                        type = "string",
-                                        description = "目标对话 ID",
-                                        required = true
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "order",
-                                        type = "string",
-                                        description = "可选，asc/desc（默认 desc）",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "limit",
-                                        type = "integer",
-                                        description = "可选，返回消息条数（默认20，最大200）",
-                                          required = false
-                                      )
-                                )
-                        ),
-                        ToolPrompt(
-                            name = "get_chat_messages_range",
-                            description = "按从 0 开始的消息序号区间读取指定对话的消息内容。",
-                            parametersStructured =
-                                listOf(
-                                    ToolParameterSchema(
-                                        name = "chat_id",
-                                        type = "string",
-                                        description = "目标对话 ID",
-                                        required = true
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "order",
-                                        type = "string",
-                                        description = "可选，asc/desc（默认 asc）",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "start",
-                                        type = "integer",
-                                        description = "所选排序下从 0 开始的起始消息序号，包含该条",
-                                        required = true
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "end",
-                                        type = "integer",
-                                        description = "所选排序下从 0 开始的结束消息序号，包含该条",
-                                        required = true
-                                    )
-                                )
-                        )
                     )
             ),
             SystemToolPromptCategory(
                 categoryName = "内部文件工具",
                 tools =
                     listOf(
-                        ToolPrompt(
-                            name = "read_file_full",
-                            description = "读取完整文件内容（不限制大小）。",
-                            parametersStructured =
-                                listOf(
-                                    ToolParameterSchema(
-                                        name = "path",
-                                        type = "string",
-                                        description = "文件路径",
-                                        required = true
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "environment",
-                                        type = "string",
-                                        description = "可选，\"android\"（默认）或 \"linux\"",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "text_only",
-                                        type = "boolean",
-                                        description = "可选",
-                                        required = false,
-                                        default = "false"
-                                    )
-                                )
-                        ),
-                        ToolPrompt(
-                            name = "read_file_binary",
-                            description = "读取二进制文件并返回 Base64 内容。",
-                            parametersStructured =
-                                listOf(
-                                    ToolParameterSchema(
-                                        name = "path",
-                                        type = "string",
-                                        description = "文件路径",
-                                        required = true
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "environment",
-                                        type = "string",
-                                        description = "可选，\"android\"（默认）或 \"linux\"",
-                                        required = false
-                                    )
-                                )
-                        ),
-                        ToolPrompt(
-                            name = "write_file",
-                            description = "写入文件内容。",
-                            parametersStructured =
-                                listOf(
-                                    ToolParameterSchema(
-                                        name = "path",
-                                        type = "string",
-                                        description = "文件路径",
-                                        required = true
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "content",
-                                        type = "string",
-                                        description = "文件内容",
-                                        required = true
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "append",
-                                        type = "boolean",
-                                        description = "可选",
-                                        required = false,
-                                        default = "false"
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "environment",
-                                        type = "string",
-                                        description = "可选，\"android\"（默认）或 \"linux\"",
-                                        required = false
-                                    )
-                                )
-                        ),
-                        ToolPrompt(
-                            name = "write_file_binary",
-                            description = "将 Base64 内容写入二进制文件。",
-                            parametersStructured =
-                                listOf(
-                                    ToolParameterSchema(
-                                        name = "path",
-                                        type = "string",
-                                        description = "文件路径",
-                                        required = true
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "base64Content",
-                                        type = "string",
-                                        description = "Base64 编码内容",
-                                        required = true
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "environment",
-                                        type = "string",
-                                        description = "可选，\"android\"（默认）或 \"linux\"",
-                                        required = false
-                                    )
-                                )
-                        )
                     )
             ),
             SystemToolPromptCategory(
                 categoryName = "内部 UI 工具",
                 tools =
                     listOf(
-                        ToolPrompt(
-                            name = "get_page_info",
-                            description = "获取当前页面/窗口 UI 信息。",
-                            parametersStructured =
-                                listOf(
-                                    ToolParameterSchema(
-                                        name = "format",
-                                        type = "string",
-                                        description = "可选，xml/json",
-                                        required = false,
-                                        default = "xml"
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "detail",
-                                        type = "string",
-                                        description = "可选",
-                                        required = false,
-                                        default = "summary"
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "display",
-                                        type = "string",
-                                        description = "可选，多屏 display id",
-                                        required = false
-                                    )
-                                )
-                        ),
-                        ToolPrompt(
-                            name = "tap",
-                            description = "点击屏幕坐标。",
-                            parametersStructured =
-                                listOf(
-                                    ToolParameterSchema(
-                                        name = "x",
-                                        type = "integer",
-                                        description = "x 坐标",
-                                        required = true
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "y",
-                                        type = "integer",
-                                        description = "y 坐标",
-                                        required = true
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "display",
-                                        type = "string",
-                                        description = "可选，多屏 display id",
-                                        required = false
-                                    )
-                                )
-                        ),
-                        ToolPrompt(
-                            name = "long_press",
-                            description = "长按屏幕坐标。",
-                            parametersStructured =
-                                listOf(
-                                    ToolParameterSchema(
-                                        name = "x",
-                                        type = "integer",
-                                        description = "x 坐标",
-                                        required = true
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "y",
-                                        type = "integer",
-                                        description = "y 坐标",
-                                        required = true
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "display",
-                                        type = "string",
-                                        description = "可选，多屏 display id",
-                                        required = false
-                                    )
-                                )
-                        ),
-                        ToolPrompt(
-                            name = "swipe",
-                            description = "执行滑动手势。",
-                            parametersStructured =
-                                listOf(
-                                    ToolParameterSchema(
-                                        name = "start_x",
-                                        type = "integer",
-                                        description = "起始 x",
-                                        required = true
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "start_y",
-                                        type = "integer",
-                                        description = "起始 y",
-                                        required = true
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "end_x",
-                                        type = "integer",
-                                        description = "结束 x",
-                                        required = true
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "end_y",
-                                        type = "integer",
-                                        description = "结束 y",
-                                        required = true
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "duration",
-                                        type = "integer",
-                                        description = "可选，持续时间（毫秒）",
-                                        required = false,
-                                        default = "300"
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "display",
-                                        type = "string",
-                                        description = "可选，多屏 display id",
-                                        required = false
-                                    )
-                                )
-                        ),
-                        ToolPrompt(
-                            name = "click_element",
-                            description = "点击 UI 元素（resourceId / className / contentDesc / bounds）。",
-                            parametersStructured =
-                                listOf(
-                                    ToolParameterSchema(
-                                        name = "resourceId",
-                                        type = "string",
-                                        description = "可选",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "className",
-                                        type = "string",
-                                        description = "可选",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "contentDesc",
-                                        type = "string",
-                                        description = "可选",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "bounds",
-                                        type = "string",
-                                        description = "可选，格式：[left,top][right,bottom]",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "partialMatch",
-                                        type = "boolean",
-                                        description = "可选，是否启用部分匹配",
-                                        required = false,
-                                        default = "false"
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "index",
-                                        type = "integer",
-                                        description = "可选",
-                                        required = false,
-                                        default = "0"
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "display",
-                                        type = "string",
-                                        description = "可选，多屏 display id",
-                                        required = false
-                                    )
-                                )
-                        ),
-                        ToolPrompt(
-                            name = "set_input_text",
-                            description = "设置输入框文本（可传空字符串以清空）。",
-                            parametersStructured =
-                                listOf(
-                                    ToolParameterSchema(
-                                        name = "text",
-                                        type = "string",
-                                        description = "要输入的文本",
-                                        required = true
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "display",
-                                        type = "string",
-                                        description = "可选，多屏 display id",
-                                        required = false
-                                    )
-                                )
-                        ),
-                        ToolPrompt(
-                            name = "press_key",
-                            description = "按下按键（keyevent）。",
-                            parametersStructured =
-                                listOf(
-                                    ToolParameterSchema(
-                                        name = "key_code",
-                                        type = "string",
-                                        description = "按键码，例如 KEYCODE_HOME",
-                                        required = true
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "display",
-                                        type = "string",
-                                        description = "可选，多屏 display id",
-                                        required = false
-                                    )
-                                )
-                        ),
-                        ToolPrompt(
-                            name = "capture_screenshot",
-                            description = "截取屏幕截图并返回文件路径。",
-                            parametersStructured = listOf()
-                        ),
-                        ToolPrompt(
-                            name = "run_ui_subagent",
-                            description = "运行轻量 UI 自动化子代理。",
-                            parametersStructured =
-                                listOf(
-                                    ToolParameterSchema(
-                                        name = "intent",
-                                        type = "string",
-                                        description = "任务描述",
-                                        required = true
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "max_steps",
-                                        type = "integer",
-                                        description = "可选",
-                                        required = false,
-                                        default = "20"
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "agent_id",
-                                        type = "string",
-                                        description = "可选，可复用的 agent 会话 ID。不传或传 'default' 时使用主屏幕；传入且不为 'default' 时表示请求使用对应的虚拟屏幕会话，虚拟屏幕必须处于可用状态，否则本次运行将失败。",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "target_app",
-                                        type = "string",
-                                        description = "可选，目标应用包名",
-                                        required = false
-                                    )
-                                )
-                        )
                     )
             ),
             SystemToolPromptCategory(
@@ -4234,971 +1371,12 @@ object SystemToolPromptsInternal {
                                     )
                                 )
                         ),
-                        ToolPrompt(
-                            name = "get_speech_services_config",
-                            description = "获取当前 TTS/STT 语音服务配置。",
-                            parametersStructured = listOf()
-                        ),
-                        ToolPrompt(
-                            name = "set_speech_services_config",
-                            description = "更新 TTS/STT 语音服务配置字段。",
-                            parametersStructured =
-                                listOf(
-                                    ToolParameterSchema(
-                                        name = "tts_service_type",
-                                        type = "string",
-                                        description = "可选，SIMPLE_TTS/HTTP_TTS/OPENAI_WS_TTS/SILICONFLOW_TTS/MINIMAX_TTS/MIMO_TTS/DOUBAO_TTS/OPENAI_TTS/VITS_TTS",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "tts_url_template",
-                                        type = "string",
-                                        description = "可选，HTTP 类 TTS 的端点 URL 模板",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "tts_api_key",
-                                        type = "string",
-                                        description = "可选，TTS API Key",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "tts_headers",
-                                        type = "string",
-                                        description = "可选，HTTP 类 TTS headers 的 JSON 对象字符串",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "tts_http_method",
-                                        type = "string",
-                                        description = "可选，GET/POST",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "tts_request_body",
-                                        type = "string",
-                                        description = "可选，TTS POST body 模板",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "tts_content_type",
-                                        type = "string",
-                                        description = "可选，TTS Content-Type",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "tts_locale",
-                                        type = "string",
-                                        description = "可选，TTS 语言标签，例如 zh-CN 或 en-US",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "tts_voice_id",
-                                        type = "string",
-                                        description = "可选，TTS 音色 ID。MIMO voiceclone 可填写完整 data:audio/...;base64,... 音频样本",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "tts_model_name",
-                                        type = "string",
-                                        description = "可选，TTS 模型名",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "tts_response_pipeline",
-                                        type = "string",
-                                        description = "可选，HTTP TTS 响应处理管线 JSON 数组字符串",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "tts_vits_package_path",
-                                        type = "string",
-                                        description = "可选，本地 VITS/Piper TTS 模型包路径，支持 .zip 文件或已解压目录",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "tts_vits_speaker_id",
-                                        type = "string",
-                                        description = "可选，VITS/Piper TTS 模型包需要的数字 speaker id",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "tts_vits_options",
-                                        type = "string",
-                                        description = "可选，VITS/Piper TTS 模型包参数 JSON 对象字符串，例如 sample_rate/frontend/text_mode/input 名称",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "tts_cleaner_regexs",
-                                        type = "string",
-                                        description = "可选，TTS 清理正则列表 JSON 数组字符串",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "tts_speech_rate",
-                                        type = "number",
-                                        description = "可选，TTS 语速",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "tts_pitch",
-                                        type = "number",
-                                        description = "可选，TTS 音调",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "stt_service_type",
-                                        type = "string",
-                                        description = "可选，SHERPA_NCNN/OPENAI_STT/DEEPGRAM_STT",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "stt_endpoint_url",
-                                        type = "string",
-                                        description = "可选，STT 端点 URL",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "stt_api_key",
-                                        type = "string",
-                                        description = "可选，STT API Key",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "stt_model_name",
-                                        type = "string",
-                                        description = "可选，STT 模型名",
-                                        required = false
-                                    )
-                                )
-                        ),
-                        ToolPrompt(
-                            name = "test_tts_playback",
-                            description = "使用当前语音服务配置播放一次 TTS 测试文本。",
-                            parametersStructured =
-                                listOf(
-                                    ToolParameterSchema(
-                                        name = "text",
-                                        type = "string",
-                                        description = "必填，要通过当前 TTS 服务播放的一次性文本",
-                                        required = true
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "interrupt",
-                                        type = "boolean",
-                                        description = "可选，播放前是否先中断当前播报",
-                                        required = false,
-                                        default = "true"
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "speech_rate",
-                                        type = "number",
-                                        description = "可选，仅对本次测试生效的语速覆盖值",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "pitch",
-                                        type = "number",
-                                        description = "可选，仅对本次测试生效的音调覆盖值",
-                                        required = false
-                                    )
-                                )
-                        ),
-                        ToolPrompt(
-                            name = "list_model_configs",
-                            description = "列出全部模型配置及当前功能模型绑定关系。",
-                            parametersStructured = listOf()
-                        ),
-                        ToolPrompt(
-                            name = "create_model_config",
-                            description = "创建模型配置；可在创建时传入部分字段。",
-                            parametersStructured =
-                                listOf(
-                                    ToolParameterSchema(
-                                        name = "name",
-                                        type = "string",
-                                        description = "可选，配置名称",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "api_provider_type",
-                                        type = "string",
-                                        description = "可选，提供商枚举名（如 OPENAI_GENERIC/OPENAI_LOCAL/OPENAI_RESPONSES_GENERIC/DEEPSEEK/MIMO/GEMINI_GENERIC/LMSTUDIO/OLLAMA/MNN/LLAMA_CPP）",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "api_endpoint",
-                                        type = "string",
-                                        description = "可选，API 端点 URL",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "api_key",
-                                        type = "string",
-                                        description = "可选，API Key",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "model_name",
-                                        type = "string",
-                                        description = "可选，模型名；多个模型可用逗号分隔",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "max_tokens_enabled",
-                                        type = "boolean",
-                                        description = "可选，是否启用 max_tokens 参数",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "max_tokens",
-                                        type = "integer",
-                                        description = "可选，max_tokens 数值",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "temperature_enabled",
-                                        type = "boolean",
-                                        description = "可选，是否启用 temperature 参数",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "temperature",
-                                        type = "number",
-                                        description = "可选，temperature 数值",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "top_p_enabled",
-                                        type = "boolean",
-                                        description = "可选，是否启用 top_p 参数",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "top_p",
-                                        type = "number",
-                                        description = "可选，top_p 数值",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "top_k_enabled",
-                                        type = "boolean",
-                                        description = "可选，是否启用 top_k 参数",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "top_k",
-                                        type = "integer",
-                                        description = "可选，top_k 数值",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "presence_penalty_enabled",
-                                        type = "boolean",
-                                        description = "可选，是否启用 presence_penalty 参数",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "presence_penalty",
-                                        type = "number",
-                                        description = "可选，presence_penalty 数值",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "frequency_penalty_enabled",
-                                        type = "boolean",
-                                        description = "可选，是否启用 frequency_penalty 参数",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "frequency_penalty",
-                                        type = "number",
-                                        description = "可选，frequency_penalty 数值",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "repetition_penalty_enabled",
-                                        type = "boolean",
-                                        description = "可选，是否启用 repetition_penalty 参数",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "repetition_penalty",
-                                        type = "number",
-                                        description = "可选，repetition_penalty 数值",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "context_length",
-                                        type = "number",
-                                        description = "可选，基础上下文长度",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "max_context_length",
-                                        type = "number",
-                                        description = "可选，最大上下文长度",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "enable_max_context_mode",
-                                        type = "boolean",
-                                        description = "可选，是否启用最大上下文模式（启用后使用 max_context_length）",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "summary_token_threshold",
-                                        type = "number",
-                                        description = "可选，上下文总结触发的 token 比例阈值（0~1）",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "enable_summary",
-                                        type = "boolean",
-                                        description = "可选，是否启用上下文总结",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "enable_summary_by_message_count",
-                                        type = "boolean",
-                                        description = "可选，是否启用按消息条数触发总结",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "summary_message_count_threshold",
-                                        type = "integer",
-                                        description = "可选，按消息条数触发总结的阈值",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "custom_parameters",
-                                        type = "string",
-                                        description = "可选，自定义参数 JSON 数组字符串",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "custom_headers",
-                                        type = "string",
-                                        description = "可选，自定义请求头 JSON 对象字符串",
-                                        required = false
-                                    )
-                                )
-                        ),
-                        ToolPrompt(
-                            name = "update_model_config",
-                            description = "按 config_id 更新模型配置字段。",
-                            parametersStructured =
-                                listOf(
-                                    ToolParameterSchema(
-                                        name = "config_id",
-                                        type = "string",
-                                        description = "目标配置 ID",
-                                        required = true
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "name",
-                                        type = "string",
-                                        description = "可选，配置名称",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "api_provider_type",
-                                        type = "string",
-                                        description = "可选，提供商枚举名",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "api_endpoint",
-                                        type = "string",
-                                        description = "可选，API 端点 URL",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "api_key",
-                                        type = "string",
-                                        description = "可选，API Key",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "model_name",
-                                        type = "string",
-                                        description = "可选，模型名；多个模型可用逗号分隔",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "max_tokens_enabled",
-                                        type = "boolean",
-                                        description = "可选，是否启用 max_tokens 参数",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "max_tokens",
-                                        type = "integer",
-                                        description = "可选，max_tokens 数值",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "temperature_enabled",
-                                        type = "boolean",
-                                        description = "可选，是否启用 temperature 参数",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "temperature",
-                                        type = "number",
-                                        description = "可选，temperature 数值",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "top_p_enabled",
-                                        type = "boolean",
-                                        description = "可选，是否启用 top_p 参数",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "top_p",
-                                        type = "number",
-                                        description = "可选，top_p 数值",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "top_k_enabled",
-                                        type = "boolean",
-                                        description = "可选，是否启用 top_k 参数",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "top_k",
-                                        type = "integer",
-                                        description = "可选，top_k 数值",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "presence_penalty_enabled",
-                                        type = "boolean",
-                                        description = "可选，是否启用 presence_penalty 参数",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "presence_penalty",
-                                        type = "number",
-                                        description = "可选，presence_penalty 数值",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "frequency_penalty_enabled",
-                                        type = "boolean",
-                                        description = "可选，是否启用 frequency_penalty 参数",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "frequency_penalty",
-                                        type = "number",
-                                        description = "可选，frequency_penalty 数值",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "repetition_penalty_enabled",
-                                        type = "boolean",
-                                        description = "可选，是否启用 repetition_penalty 参数",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "repetition_penalty",
-                                        type = "number",
-                                        description = "可选，repetition_penalty 数值",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "context_length",
-                                        type = "number",
-                                        description = "可选，基础上下文长度",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "max_context_length",
-                                        type = "number",
-                                        description = "可选，最大上下文长度",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "enable_max_context_mode",
-                                        type = "boolean",
-                                        description = "可选，是否启用最大上下文模式（启用后使用 max_context_length）",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "summary_token_threshold",
-                                        type = "number",
-                                        description = "可选，上下文总结触发的 token 比例阈值（0~1）",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "enable_summary",
-                                        type = "boolean",
-                                        description = "可选，是否启用上下文总结",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "enable_summary_by_message_count",
-                                        type = "boolean",
-                                        description = "可选，是否启用按消息条数触发总结",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "summary_message_count_threshold",
-                                        type = "integer",
-                                        description = "可选，按消息条数触发总结的阈值",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "custom_parameters",
-                                        type = "string",
-                                        description = "可选，自定义参数 JSON 数组字符串",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "custom_headers",
-                                        type = "string",
-                                        description = "可选，自定义请求头 JSON 对象字符串",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "enable_direct_image_processing",
-                                        type = "boolean",
-                                        description = "可选，是否开启直接图片处理",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "enable_direct_audio_processing",
-                                        type = "boolean",
-                                        description = "可选，是否开启直接音频处理",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "enable_direct_video_processing",
-                                        type = "boolean",
-                                        description = "可选，是否开启直接视频处理",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "enable_google_search",
-                                        type = "boolean",
-                                        description = "可选，Gemini 搜索增强开关",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "enable_claude_1h_prompt_cache",
-                                        type = "boolean",
-                                        description = "可选，Claude 1 小时提示缓存开关",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "enable_tool_call",
-                                        type = "boolean",
-                                        description = "可选，是否开启模型原生 Tool Call",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "mnn_forward_type",
-                                        type = "integer",
-                                        description = "可选，MNN 前向类型",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "mnn_thread_count",
-                                        type = "integer",
-                                        description = "可选，MNN 线程数",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "llama_thread_count",
-                                        type = "integer",
-                                        description = "可选，llama.cpp 线程数",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "llama_context_size",
-                                        type = "integer",
-                                        description = "可选，llama.cpp 上下文大小",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "llama_gpu_layers",
-                                        type = "integer",
-                                        description = "可选，llama.cpp GPU 层数",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "request_limit_per_minute",
-                                        type = "integer",
-                                        description = "可选，每分钟请求限制（0 为不限）",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "max_concurrent_requests",
-                                        type = "integer",
-                                        description = "可选，最大并发请求数（0 为不限）",
-                                        required = false
-                                    )
-                                )
-                        ),
-                        ToolPrompt(
-                            name = "delete_model_config",
-                            description = "按 config_id 删除模型配置（默认配置不可删除）。",
-                            parametersStructured =
-                                listOf(
-                                    ToolParameterSchema(
-                                        name = "config_id",
-                                        type = "string",
-                                        description = "目标配置 ID",
-                                        required = true
-                                    )
-                                )
-                        ),
-                        ToolPrompt(
-                            name = "list_function_model_configs",
-                            description = "仅列出功能模型绑定关系（function_type -> config_id + model_index）。",
-                            parametersStructured = listOf()
-                        ),
-                        ToolPrompt(
-                            name = "get_function_model_config",
-                            description = "获取某个 function_type 当前绑定的单个模型配置。",
-                            parametersStructured =
-                                listOf(
-                                    ToolParameterSchema(
-                                        name = "function_type",
-                                        type = "string",
-                                        description = "功能类型枚举名（CHAT/SUMMARY/MEMORY/UI_CONTROLLER/TRANSLATION/GREP/IMAGE_RECOGNITION/AUDIO_RECOGNITION/VIDEO_RECOGNITION）",
-                                        required = true
-                                    )
-                                )
-                        ),
-                        ToolPrompt(
-                            name = "set_function_model_config",
-                            description = "将某个功能类型绑定到指定模型配置（可选 model_index）。",
-                            parametersStructured =
-                                listOf(
-                                    ToolParameterSchema(
-                                        name = "function_type",
-                                        type = "string",
-                                        description = "功能类型枚举名（CHAT/SUMMARY/MEMORY/UI_CONTROLLER/TRANSLATION/GREP/IMAGE_RECOGNITION/AUDIO_RECOGNITION/VIDEO_RECOGNITION）",
-                                        required = true
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "config_id",
-                                        type = "string",
-                                        description = "目标模型配置 ID",
-                                        required = true
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "model_index",
-                                        type = "integer",
-                                        description = "可选，当 model_name 为多模型时指定索引",
-                                        required = false,
-                                        default = "0"
-                                    )
-                                )
-                        ),
-                        ToolPrompt(
-                            name = "test_model_config_connection",
-                            description = "按 config_id 执行与设置页一致的模型连接测试。",
-                            parametersStructured =
-                                listOf(
-                                    ToolParameterSchema(
-                                        name = "config_id",
-                                        type = "string",
-                                        description = "目标模型配置 ID",
-                                        required = true
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "model_index",
-                                        type = "integer",
-                                        description = "可选，当 model_name 为多模型时指定索引",
-                                        required = false,
-                                        default = "0"
-                                    )
-                                )
-                        )
                     )
             ),
             SystemToolPromptCategory(
                 categoryName = "内部系统工具",
                 tools =
                     listOf(
-                        ToolPrompt(
-                            name = "close_all_virtual_displays",
-                            description = "关闭所有虚拟屏幕。",
-                            parametersStructured = listOf()
-                        ),
-                        ToolPrompt(
-                            name = "modify_system_setting",
-                            description = "修改系统设置。",
-                            parametersStructured =
-                                listOf(
-                                    ToolParameterSchema(
-                                        name = "setting",
-                                        type = "string",
-                                        description = "设置项 key（别名：key）",
-                                        required = true
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "value",
-                                        type = "string",
-                                        description = "设置值",
-                                        required = true
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "namespace",
-                                        type = "string",
-                                        description = "可选，system/secure/global",
-                                        required = false,
-                                        default = "system"
-                                    )
-                                )
-                        ),
-                        ToolPrompt(
-                            name = "get_system_setting",
-                            description = "获取系统设置。",
-                            parametersStructured =
-                                listOf(
-                                    ToolParameterSchema(
-                                        name = "setting",
-                                        type = "string",
-                                        description = "设置项 key（别名：key）",
-                                        required = true
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "namespace",
-                                        type = "string",
-                                        description = "可选，system/secure/global",
-                                        required = false,
-                                        default = "system"
-                                    )
-                                )
-                        ),
-                        ToolPrompt(
-                            name = "install_app",
-                            description = "请求安装 APK（需要用户确认）。",
-                            parametersStructured =
-                                listOf(
-                                    ToolParameterSchema(
-                                        name = "path",
-                                        type = "string",
-                                        description = "APK 文件路径（别名：path）",
-                                        required = true
-                                    )
-                                )
-                        ),
-                        ToolPrompt(
-                            name = "uninstall_app",
-                            description = "请求卸载应用（需要用户确认）。",
-                            parametersStructured =
-                                listOf(
-                                    ToolParameterSchema(
-                                        name = "package_name",
-                                        type = "string",
-                                        description = "应用包名",
-                                        required = true
-                                    )
-                                )
-                        ),
-                        ToolPrompt(
-                            name = "list_installed_apps",
-                            description = "列出已安装应用。",
-                            parametersStructured =
-                                listOf(
-                                    ToolParameterSchema(
-                                        name = "include_system_apps",
-                                        type = "boolean",
-                                        description = "可选",
-                                        required = false,
-                                        default = "false"
-                                    )
-                                )
-                        ),
-                        ToolPrompt(
-                            name = "start_app",
-                            description = "启动应用。",
-                            parametersStructured =
-                                listOf(
-                                    ToolParameterSchema(
-                                        name = "package_name",
-                                        type = "string",
-                                        description = "应用包名",
-                                        required = true
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "activity",
-                                        type = "string",
-                                        description = "可选，Activity 类名",
-                                        required = false
-                                    )
-                                )
-                        ),
-                        ToolPrompt(
-                            name = "stop_app",
-                            description = "停止应用后台进程。",
-                            parametersStructured =
-                                listOf(
-                                    ToolParameterSchema(
-                                        name = "package_name",
-                                        type = "string",
-                                        description = "应用包名",
-                                        required = true
-                                    )
-                                )
-                        ),
-                        ToolPrompt(
-                            name = "get_notifications",
-                            description = "获取设备通知。",
-                            parametersStructured =
-                                listOf(
-                                    ToolParameterSchema(
-                                        name = "limit",
-                                        type = "integer",
-                                        description = "可选",
-                                        required = false,
-                                        default = "10"
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "include_ongoing",
-                                        type = "boolean",
-                                        description = "可选",
-                                        required = false,
-                                        default = "false"
-                                    )
-                                )
-                        ),
-                        ToolPrompt(
-                            name = "get_app_usage_time",
-                            description = "读取 Android 使用情况访问中的前台应用使用时长。若缺少权限，应先引导用户授予 Usage Access。",
-                            parametersStructured =
-                                listOf(
-                                    ToolParameterSchema(
-                                        name = "package_name",
-                                        type = "string",
-                                        description = "可选，精确应用包名",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "since_hours",
-                                        type = "integer",
-                                        description = "可选，向前统计多少小时",
-                                        required = false,
-                                        default = "24"
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "limit",
-                                        type = "integer",
-                                        description = "可选，不传 package_name 时最多返回多少个应用",
-                                        required = false,
-                                        default = "10"
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "include_system_apps",
-                                        type = "boolean",
-                                        description = "可选，不传 package_name 时是否包含系统应用",
-                                        required = false,
-                                        default = "false"
-                                    )
-                                )
-                        ),
-                        ToolPrompt(
-                            name = "toast",
-                            description = "在设备上显示 Toast 提示。",
-                            parametersStructured =
-                                listOf(
-                                    ToolParameterSchema(
-                                        name = "message",
-                                        type = "string",
-                                        description = "Toast 文本",
-                                        required = true
-                                    )
-                                )
-                        ),
-                        ToolPrompt(
-                            name = "send_notification",
-                            description = "使用 AI 回复完成的通知通道发送通知。",
-                            parametersStructured =
-                                listOf(
-                                    ToolParameterSchema(
-                                        name = "title",
-                                        type = "string",
-                                        description = "可选",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "message",
-                                        type = "string",
-                                        description = "通知内容",
-                                        required = true
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "chat_id",
-                                        type = "string",
-                                        description = "可选，点击通知时打开的会话 ID",
-                                        required = false
-                                    )
-                                )
-                        ),
-                        ToolPrompt(
-                            name = "get_device_location",
-                            description = "获取设备位置信息。",
-                            parametersStructured =
-                                listOf(
-                                    ToolParameterSchema(
-                                        name = "timeout",
-                                        type = "integer",
-                                        description = "可选，超时（秒）",
-                                        required = false,
-                                        default = "10"
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "high_accuracy",
-                                        type = "boolean",
-                                        description = "可选",
-                                        required = false,
-                                        default = "false"
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "include_address",
-                                        type = "boolean",
-                                        description = "可选",
-                                        required = false,
-                                        default = "true"
-                                    )
-                                )
-                        ),
-                        ToolPrompt(
-                            name = "request_bluetooth_permission",
-                            description = "请求蓝牙附近设备权限。",
-                            parametersStructured = listOf()
-                        ),
-                        ToolPrompt(
-                            name = "get_bluetooth_state",
-                            description = "获取蓝牙适配器状态。",
-                            parametersStructured = listOf()
-                        ),
-                        ToolPrompt(
-                            name = "request_enable_bluetooth",
-                            description = "打开系统蓝牙开启对话框。",
-                            parametersStructured = listOf()
-                        ),
-                        ToolPrompt(
-                            name = "list_bluetooth_bonded_devices",
-                            description = "列出已配对蓝牙设备。",
-                            parametersStructured = listOf()
-                        ),
-                        ToolPrompt(
-                            name = "scan_bluetooth_devices",
-                            description = "扫描附近蓝牙 Classic 与 BLE 设备。",
-                            parametersStructured =
-                                listOf(
-                                    ToolParameterSchema("duration_ms", "integer", "可选，扫描时长毫秒", false, "10000"),
-                                    ToolParameterSchema("include_ble", "boolean", "可选，包含 BLE 扫描", false, "true")
-                                )
-                        ),
                         ToolPrompt(
                             name = "ffmpeg_info",
                             description = "获取 FFmpeg 信息。",

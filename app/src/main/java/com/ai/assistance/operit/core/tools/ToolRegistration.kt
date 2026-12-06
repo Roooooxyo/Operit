@@ -343,6 +343,7 @@ fun registerAllTools(handler: AIToolHandler, context: Context) {
         executor = { tool ->
             val action = unifiedParam(tool, "action")?.lowercase().orEmpty().ifBlank { "state" }
             val target = when (action) {
+                "permission" -> "request_bluetooth_permission"
                 "state" -> "get_bluetooth_state"
                 "enable" -> "request_enable_bluetooth"
                 "bonded" -> "list_bluetooth_bonded_devices"
@@ -385,6 +386,223 @@ fun registerAllTools(handler: AIToolHandler, context: Context) {
             val action = unifiedParam(tool, "action")?.lowercase().orEmpty().ifBlank { "status" }
             val target = if (action == "volume") "music_set_volume" else "music_$action"
             dispatchUnified(target, tool, setOf("action"), unifiedUseEnglish())
+        }
+    )
+
+    // ============ 第三批合并工具：fs / memory / chat / workflow / model_config / android / speech / ui ============
+    // 设计：action 决定目标旧工具名，args 是 JSON 对象，键值原样展开成旧工具的参数。
+    // 好处是新增动作不需要改 schema：只要在 table 里加一行映射即可。
+    fun parseMergedArgs(raw: String?): List<ToolParameter> {
+        if (raw.isNullOrBlank()) return emptyList()
+        return try {
+            val obj = JSONObject(raw.trim())
+            val result = ArrayList<ToolParameter>()
+            val keys = obj.keys()
+            while (keys.hasNext()) {
+                val key = keys.next()
+                val value = obj.opt(key)
+                result.add(
+                    ToolParameter(
+                        key,
+                        if (value == null || value == JSONObject.NULL) "" else value.toString()
+                    )
+                )
+            }
+            result
+        } catch (e: Exception) {
+            emptyList()
+        }
+    }
+
+    fun dispatchGroupAction(tool: AITool, table: Map<String, String>): ToolResult {
+        val action = unifiedParam(tool, "action")?.trim()?.lowercase().orEmpty()
+        val target = table[action]
+        if (target.isNullOrBlank()) {
+            return ToolResult(
+                toolName = tool.name,
+                success = false,
+                result = StringResultData(""),
+                error = "${tool.name}: unknown action '$action', supported: ${table.keys.joinToString("|")}"
+            )
+        }
+        val forwarded = tool.parameters
+            .filterNot { it.name == "action" || it.name == "args" }
+            .map { ToolParameter(it.name, it.value) } +
+            parseMergedArgs(unifiedParam(tool, "args"))
+        return executeProxyTargetWithPermissionCheck(target, forwarded, unifiedUseEnglish())
+    }
+
+    handler.registerTool(
+        name = "fs",
+        descriptionGenerator = { tool -> "文件: ${unifiedParam(tool, "action").orEmpty()}" },
+        executor = { tool ->
+            dispatchGroupAction(
+                tool,
+                mapOf(
+                    "read" to "read_file_full",
+                    "read_binary" to "read_file_binary",
+                    "write" to "write_file",
+                    "write_binary" to "write_file_binary",
+                    "exists" to "file_exists",
+                    "info" to "file_info",
+                    "move" to "move_file",
+                    "copy" to "copy_file",
+                    "zip" to "zip_files",
+                    "unzip" to "unzip_files",
+                    "open" to "open_file",
+                    "share" to "share_file",
+                    "apply" to "apply_file",
+                    "delete" to "delete_file"
+                )
+            )
+        }
+    )
+
+    handler.registerTool(
+        name = "memory",
+        descriptionGenerator = { tool -> "记忆: ${unifiedParam(tool, "action").orEmpty()}" },
+        executor = { tool ->
+            dispatchGroupAction(
+                tool,
+                mapOf(
+                    "create" to "create_memory",
+                    "update" to "update_memory",
+                    "delete" to "delete_memory",
+                    "link" to "link_memories",
+                    "links" to "query_memory_links",
+                    "profile" to "update_user_profile"
+                )
+            )
+        }
+    )
+
+    handler.registerTool(
+        name = "chat",
+        descriptionGenerator = { tool -> "会话: ${unifiedParam(tool, "action").orEmpty()}" },
+        executor = { tool ->
+            dispatchGroupAction(
+                tool,
+                mapOf(
+                    "list" to "list_chats",
+                    "find" to "find_chat",
+                    "switch" to "switch_chat",
+                    "create" to "create_new_chat",
+                    "delete" to "delete_chat",
+                    "rename" to "update_chat_title",
+                    "send" to "send_message_to_ai",
+                    "messages" to "get_chat_messages",
+                    "messages_range" to "get_chat_messages_range",
+                    "cards" to "list_character_cards",
+                    "status" to "agent_status",
+                    "start" to "start_chat_service",
+                    "stop" to "stop_chat_service"
+                )
+            )
+        }
+    )
+
+    handler.registerTool(
+        name = "workflow",
+        descriptionGenerator = { tool -> "工作流: ${unifiedParam(tool, "action").orEmpty()}" },
+        executor = { tool ->
+            dispatchGroupAction(
+                tool,
+                mapOf(
+                    "list" to "get_all_workflows",
+                    "get" to "get_workflow",
+                    "create" to "create_workflow",
+                    "update" to "update_workflow",
+                    "patch" to "patch_workflow",
+                    "enable" to "enable_workflow",
+                    "disable" to "disable_workflow",
+                    "delete" to "delete_workflow",
+                    "trigger" to "trigger_workflow"
+                )
+            )
+        }
+    )
+
+    handler.registerTool(
+        name = "model_config",
+        descriptionGenerator = { tool -> "模型配置: ${unifiedParam(tool, "action").orEmpty()}" },
+        executor = { tool ->
+            dispatchGroupAction(
+                tool,
+                mapOf(
+                    "list" to "list_model_configs",
+                    "create" to "create_model_config",
+                    "update" to "update_model_config",
+                    "delete" to "delete_model_config",
+                    "test" to "test_model_config_connection",
+                    "list_function" to "list_function_model_configs",
+                    "get_function" to "get_function_model_config",
+                    "set_function" to "set_function_model_config"
+                )
+            )
+        }
+    )
+
+    handler.registerTool(
+        name = "android",
+        descriptionGenerator = { tool -> "系统: ${unifiedParam(tool, "action").orEmpty()}" },
+        executor = { tool ->
+            dispatchGroupAction(
+                tool,
+                mapOf(
+                    "info" to "device_info",
+                    "intent" to "execute_intent",
+                    "broadcast" to "send_broadcast",
+                    "setting_get" to "get_system_setting",
+                    "setting_set" to "modify_system_setting",
+                    "install" to "install_app",
+                    "uninstall" to "uninstall_app",
+                    "apps" to "list_installed_apps",
+                    "start_app" to "start_app",
+                    "stop_app" to "stop_app",
+                    "notifications" to "get_notifications",
+                    "notify" to "send_notification",
+                    "toast" to "toast",
+                    "usage" to "get_app_usage_time",
+                    "location" to "get_device_location",
+                    "close_virtual_display" to "close_all_virtual_displays"
+                )
+            )
+        }
+    )
+
+    handler.registerTool(
+        name = "speech",
+        descriptionGenerator = { tool -> "语音: ${unifiedParam(tool, "action").orEmpty()}" },
+        executor = { tool ->
+            dispatchGroupAction(
+                tool,
+                mapOf(
+                    "get" to "get_speech_services_config",
+                    "set" to "set_speech_services_config",
+                    "test_tts" to "test_tts_playback"
+                )
+            )
+        }
+    )
+
+    handler.registerTool(
+        name = "ui",
+        descriptionGenerator = { tool -> "界面: ${unifiedParam(tool, "action").orEmpty()}" },
+        executor = { tool ->
+            dispatchGroupAction(
+                tool,
+                mapOf(
+                    "snapshot" to "get_page_info",
+                    "tap" to "tap",
+                    "long_press" to "long_press",
+                    "swipe" to "swipe",
+                    "click" to "click_element",
+                    "input" to "set_input_text",
+                    "key" to "press_key",
+                    "screenshot" to "capture_screenshot",
+                    "agent" to "run_ui_subagent"
+                )
+            )
         }
     )
 
