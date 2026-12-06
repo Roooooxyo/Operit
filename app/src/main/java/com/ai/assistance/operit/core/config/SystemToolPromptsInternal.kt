@@ -463,12 +463,6 @@ Take `snapshot` first and reuse the returned element bounds/ids before tapping.
                     )
             ),
             SystemToolPromptCategory(
-                categoryName = "Extended Memory Tools",
-                tools =
-                    listOf(
-                    )
-            ),
-            SystemToolPromptCategory(
                 categoryName = "Extended HTTP Tools",
                 tools =
                     listOf(
@@ -505,12 +499,6 @@ Take `snapshot` first and reuse the returned element bounds/ids before tapping.
                                 ToolParameterSchema(name = "cookies", type = "string", description = "cookies", required = false)
                             )
                         )
-                    )
-            ),
-            SystemToolPromptCategory(
-                categoryName = "Extended File Tools",
-                tools =
-                    listOf(
                     )
             ),
             SystemToolPromptCategory(
@@ -566,30 +554,6 @@ Take `snapshot` first and reuse the returned element bounds/ids before tapping.
                                     )
                                 )
                         )
-                    )
-            ),
-            SystemToolPromptCategory(
-                categoryName = "Workflow Tools",
-                tools =
-                    listOf(
-                    )
-            ),
-            SystemToolPromptCategory(
-                categoryName = "Chat Tools",
-                tools =
-                    listOf(
-                    )
-            ),
-            SystemToolPromptCategory(
-                categoryName = "Internal File Tools",
-                tools =
-                    listOf(
-                    )
-            ),
-            SystemToolPromptCategory(
-                categoryName = "Internal UI Tools",
-                tools =
-                    listOf(
                     )
             ),
             SystemToolPromptCategory(
@@ -1168,12 +1132,6 @@ get→get_speech_services_config，set→set_speech_services_config，test_tts�
                     )
             ),
             SystemToolPromptCategory(
-                categoryName = "拓展记忆工具",
-                tools =
-                    listOf(
-                    )
-            ),
-            SystemToolPromptCategory(
                 categoryName = "拓展 HTTP 工具",
                 tools =
                     listOf(
@@ -1210,12 +1168,6 @@ get→get_speech_services_config，set→set_speech_services_config，test_tts�
                                 ToolParameterSchema(name = "cookies", type = "string", description = "cookies", required = false)
                             )
                         )
-                    )
-            ),
-            SystemToolPromptCategory(
-                categoryName = "拓展文件工具",
-                tools =
-                    listOf(
                     )
             ),
             SystemToolPromptCategory(
@@ -1271,30 +1223,6 @@ get→get_speech_services_config，set→set_speech_services_config，test_tts�
                                     )
                                 )
                         )
-                    )
-            ),
-            SystemToolPromptCategory(
-                categoryName = "工作流工具",
-                tools =
-                    listOf(
-                    )
-            ),
-            SystemToolPromptCategory(
-                categoryName = "对话工具",
-                tools =
-                    listOf(
-                    )
-            ),
-            SystemToolPromptCategory(
-                categoryName = "内部文件工具",
-                tools =
-                    listOf(
-                    )
-            ),
-            SystemToolPromptCategory(
-                categoryName = "内部 UI 工具",
-                tools =
-                    listOf(
                     )
             ),
             SystemToolPromptCategory(

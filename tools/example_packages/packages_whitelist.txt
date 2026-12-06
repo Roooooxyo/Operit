@@ -6,8 +6,6 @@ crossref.js
 daily_life.js
 duckduckgo.js
 extended_memory_tools.js
-extended_http_tools.js
-extended_file_tools.js
 ffmpeg.js
 file_converter.js
 google_search.js
@@ -18,7 +16,6 @@ minimax_draw.js
 qwen_draw.js
 siliconflow_draw.js
 super_admin.js
-system_tools.js
 tavily.js
 time.js
 various_search.js
@@ -26,7 +23,6 @@ workflow.js
 spacexai_draw.js
 openai_draw.js
 operit_editor.js
-browser.js
 context_limiter_c
 windows_control
 floating_window_demo
