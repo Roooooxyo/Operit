@@ -266,6 +266,126 @@ fun registerAllTools(handler: AIToolHandler, context: Context) {
         )
     }
 
+    // ================= 合并工具：shell / browser / bluetooth / music =================
+    // 不重写执行逻辑，只做一层分发：把 (工具, action) 映射回原有执行器，
+    // 旧工具名保留可调用，提示词里只暴露合并后的四个。
+    fun unifiedParam(tool: AITool, name: String): String? =
+        tool.parameters.firstOrNull { it.name == name }?.value
+
+    fun dispatchUnified(
+        target: String,
+        tool: AITool,
+        drop: Set<String>,
+        useEnglish: Boolean
+    ): ToolResult {
+        val forwarded = tool.parameters
+            .filterNot { it.name in drop }
+            .map { ToolParameter(it.name, it.value) }
+        return executeProxyTargetWithPermissionCheck(target, forwarded, useEnglish)
+    }
+
+    handler.registerTool(
+        name = "shell",
+        descriptionGenerator = { tool ->
+            val command = unifiedParam(tool, "command").orEmpty()
+            if (command.isNotBlank()) "执行 shell: $command" else "执行 shell 命令 / 终端会话"
+        },
+        executor = { tool ->
+            val env = unifiedParam(tool, "env")?.lowercase().orEmpty().ifBlank { "android" }
+            val action = unifiedParam(tool, "action")?.lowercase().orEmpty().ifBlank { "exec" }
+            val drop = setOf("env", "action", "session_name", "input", "control")
+            if (env == "linux") {
+                when (action) {
+                    "exec" -> {
+                        val sessionId = unifiedParam(tool, "session_id")
+                        if (sessionId.isNullOrBlank()) {
+                            dispatchUnified("execute_hidden_terminal_command", tool, drop, useEnglish)
+                        } else {
+                            dispatchUnified("execute_in_terminal_session", tool, drop, useEnglish)
+                        }
+                    }
+                    "create" -> dispatchUnified("create_terminal_session", tool, drop, useEnglish)
+                    "input" -> dispatchUnified("input_in_terminal_session", tool, drop, useEnglish)
+                    "screen" -> dispatchUnified("get_terminal_session_screen", tool, drop, useEnglish)
+                    "close" -> dispatchUnified("close_terminal_session", tool, drop, useEnglish)
+                    else -> ToolResult(
+                        toolName = tool.name,
+                        success = false,
+                        result = StringResultData(""),
+                        error = "shell: unknown action '$action' for env=linux"
+                    )
+                }
+            } else {
+                dispatchUnified("execute_shell", tool, drop, useEnglish)
+            }
+        }
+    )
+
+    handler.registerTool(
+        name = "browser",
+        descriptionGenerator = { tool ->
+            "浏览器: ${unifiedParam(tool, "action").orEmpty()}"
+        },
+        executor = { tool ->
+            val action = unifiedParam(tool, "action")?.lowercase().orEmpty().ifBlank { "snapshot" }
+            val target = if (action == "tabs") "browser_tabs" else "browser_$action"
+            dispatchUnified(target, tool, setOf("action"), useEnglish)
+        }
+    )
+
+    handler.registerTool(
+        name = "bluetooth",
+        descriptionGenerator = { tool ->
+            "蓝牙: ${unifiedParam(tool, "action").orEmpty()}"
+        },
+        executor = { tool ->
+            val action = unifiedParam(tool, "action")?.lowercase().orEmpty().ifBlank { "state" }
+            val target = when (action) {
+                "state" -> "get_bluetooth_state"
+                "enable" -> "request_enable_bluetooth"
+                "bonded" -> "list_bluetooth_bonded_devices"
+                "scan" -> "scan_bluetooth_devices"
+                "connect" -> "bluetooth_connect"
+                "listen" -> "bluetooth_listen"
+                "accept" -> "bluetooth_accept"
+                "send" -> "bluetooth_send"
+                "read" -> "bluetooth_read"
+                "send_and_read" -> "bluetooth_send_and_read"
+                "close" -> "bluetooth_close"
+                "ble_connect" -> "bluetooth_ble_connect"
+                "ble_discover" -> "bluetooth_ble_discover_services"
+                "ble_read" -> "bluetooth_ble_read_characteristic"
+                "ble_write" -> "bluetooth_ble_write_characteristic"
+                "ble_write_and_read" -> "bluetooth_ble_write_and_read_characteristic"
+                "ble_subscribe" -> "bluetooth_ble_subscribe_characteristic"
+                "ble_notifications" -> "bluetooth_ble_read_notifications"
+                else -> ""
+            }
+            if (target.isBlank()) {
+                ToolResult(
+                    toolName = tool.name,
+                    success = false,
+                    result = StringResultData(""),
+                    error = "bluetooth: unknown action '$action'"
+                )
+            } else {
+                dispatchUnified(target, tool, setOf("action"), useEnglish)
+            }
+        }
+    )
+
+    handler.registerTool(
+        name = "music",
+        descriptionGenerator = { tool ->
+            "音乐: ${unifiedParam(tool, "action").orEmpty()}"
+        },
+        executor = { tool ->
+            val action = unifiedParam(tool, "action")?.lowercase().orEmpty().ifBlank { "status" }
+            val target = if (action == "volume") "music_set_volume" else "music_$action"
+            dispatchUnified(target, tool, setOf("action"), useEnglish)
+        }
+    )
+
     // 不在提示词加入的工具
     handler.registerTool(
             name = "execute_shell",

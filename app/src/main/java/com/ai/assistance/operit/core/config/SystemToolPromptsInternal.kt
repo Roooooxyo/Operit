@@ -13,17 +13,243 @@ object SystemToolPromptsInternal {
                 tools =
                     listOf(
                         ToolPrompt(
-                            name = "execute_shell",
-                            description = "Execute a device shell command.",
+                            name = "shell",
+                            description = "Run a shell command on the device (Android) or in the Linux container. Interactive terminal sessions are driven through the same tool.",
                             parametersStructured =
                                 listOf(
                                     ToolParameterSchema(
+                                        name = "env",
+                                        type = "string",
+                                        description = "execution environment: android | linux (default android)",
+                                        required = true
+                                    ),
+                                    ToolParameterSchema(
+                                        name = "action",
+                                        type = "string",
+                                        description = "exec | create | input | screen | close (default exec)",
+                                        required = false
+                                    ),
+                                    ToolParameterSchema(
                                         name = "command",
                                         type = "string",
-                                        description = "shell command to execute",
-                                        required = true
+                                        description = "shell command to run (for action=exec)",
+                                        required = false
+                                    ),
+                                    ToolParameterSchema(
+                                        name = "session_id",
+                                        type = "string",
+                                        description = "terminal session id (for action=input/screen/close)",
+                                        required = false
+                                    ),
+                                    ToolParameterSchema(
+                                        name = "session_name",
+                                        type = "string",
+                                        description = "session name when action=create",
+                                        required = false
+                                    ),
+                                    ToolParameterSchema(
+                                        name = "input",
+                                        type = "string",
+                                        description = "text to write into the session (action=input)",
+                                        required = false
+                                    ),
+                                    ToolParameterSchema(
+                                        name = "control",
+                                        type = "string",
+                                        description = "control key for action=input, e.g. enter / ctrl",
+                                        required = false
+                                    ),
+                                    ToolParameterSchema(
+                                        name = "timeout_ms",
+                                        type = "string",
+                                        description = "timeout in milliseconds",
+                                        required = false
                                     )
-                                )
+                                ),
+                            details = """
+  - `env=android` runs through the device shell (su/Shizuku when available).
+  - `env=linux` runs inside the persistent Linux container; omit `session_id` for one-shot commands.
+  - `action=create|input|screen|close` manage interactive sessions; `session_id` is returned by `create`.
+  - Output is captured and truncated when very large; prefer targeted commands over dumping whole files.
+"""
+                        ),
+                        ToolPrompt(
+                            name = "browser",
+                            description = "Drive a headless browser session: navigate, click, type, snapshot, screenshot, evaluate JS.",
+                            parametersStructured =
+                                listOf(
+                                    ToolParameterSchema(
+                                        name = "action",
+                                        type = "string",
+                                        description = "navigate | click | type | snapshot | screenshot | evaluate | fill_form | select_option | hover | drag | press_key | wait_for | tabs | close | console_messages | network_requests | resize | file_upload | handle_dialog | navigate_back | run_code",
+                                        required = true
+                                    ),
+                                    ToolParameterSchema(
+                                        name = "url",
+                                        type = "string",
+                                        description = "target url for action=navigate",
+                                        required = false
+                                    ),
+                                    ToolParameterSchema(
+                                        name = "ref",
+                                        type = "string",
+                                        description = "element ref from the latest snapshot",
+                                        required = false
+                                    ),
+                                    ToolParameterSchema(
+                                        name = "text",
+                                        type = "string",
+                                        description = "text to type or value to set",
+                                        required = false
+                                    ),
+                                    ToolParameterSchema(
+                                        name = "code",
+                                        type = "string",
+                                        description = "JavaScript source for action=evaluate/run_code",
+                                        required = false
+                                    ),
+                                    ToolParameterSchema(
+                                        name = "selector",
+                                        type = "string",
+                                        description = "CSS selector when no ref is available",
+                                        required = false
+                                    ),
+                                    ToolParameterSchema(
+                                        name = "fields",
+                                        type = "string",
+                                        description = "JSON array of {ref,value} for action=fill_form",
+                                        required = false
+                                    ),
+                                    ToolParameterSchema(
+                                        name = "key",
+                                        type = "string",
+                                        description = "key name for action=press_key",
+                                        required = false
+                                    ),
+                                    ToolParameterSchema(
+                                        name = "path",
+                                        type = "string",
+                                        description = "output path for screenshots or input path for uploads",
+                                        required = false
+                                    ),
+                                    ToolParameterSchema(
+                                        name = "timeout_ms",
+                                        type = "string",
+                                        description = "wait timeout in milliseconds",
+                                        required = false
+                                    )
+                                ),
+                            details = """
+  - Always call `action=snapshot` before clicking or typing, then pass the returned `ref`.
+  - `screenshot` writes a PNG to the given `path`.
+  - Refs become invalid after navigation; take a new snapshot.
+"""
+                        ),
+                        ToolPrompt(
+                            name = "bluetooth",
+                            description = "Talk to Bluetooth classic and BLE devices: scan, pair, connect, send/receive, subscribe notifications.",
+                            parametersStructured =
+                                listOf(
+                                    ToolParameterSchema(
+                                        name = "action",
+                                        type = "string",
+                                        description = "state | enable | bonded | scan | connect | listen | accept | send | read | send_and_read | close | ble_connect | ble_discover | ble_read | ble_write | ble_write_and_read | ble_subscribe | ble_notifications",
+                                        required = true
+                                    ),
+                                    ToolParameterSchema(
+                                        name = "address",
+                                        type = "string",
+                                        description = "device MAC address",
+                                        required = false
+                                    ),
+                                    ToolParameterSchema(
+                                        name = "name",
+                                        type = "string",
+                                        description = "device name for scanning or connect-by-name",
+                                        required = false
+                                    ),
+                                    ToolParameterSchema(
+                                        name = "uuid",
+                                        type = "string",
+                                        description = "service/characteristic UUID",
+                                        required = false
+                                    ),
+                                    ToolParameterSchema(
+                                        name = "data",
+                                        type = "string",
+                                        description = "payload to send (base64 or utf8 text)",
+                                        required = false
+                                    ),
+                                    ToolParameterSchema(
+                                        name = "timeout_ms",
+                                        type = "string",
+                                        description = "operation timeout in milliseconds",
+                                        required = false
+                                    )
+                                ),
+                            details = """
+  - Permissions are required for scanning; the tool returns a structured error when missing.
+  - `ble_subscribe` keeps a subscription; read it back with `ble_notifications`.
+"""
+                        ),
+                        ToolPrompt(
+                            name = "music",
+                            description = "Control local music playback: play, queue, pause, resume, stop, seek, volume, status.",
+                            parametersStructured =
+                                listOf(
+                                    ToolParameterSchema(
+                                        name = "action",
+                                        type = "string",
+                                        description = "play | queue | pause | resume | stop | seek | volume | status",
+                                        required = true
+                                    ),
+                                    ToolParameterSchema(
+                                        name = "source",
+                                        type = "string",
+                                        description = "file path or url for action=play",
+                                        required = false
+                                    ),
+                                    ToolParameterSchema(
+                                        name = "source_type",
+                                        type = "string",
+                                        description = "auto | file | url",
+                                        required = false
+                                    ),
+                                    ToolParameterSchema(
+                                        name = "title",
+                                        type = "string",
+                                        description = "display title",
+                                        required = false
+                                    ),
+                                    ToolParameterSchema(
+                                        name = "artist",
+                                        type = "string",
+                                        description = "display artist",
+                                        required = false
+                                    ),
+                                    ToolParameterSchema(
+                                        name = "loop",
+                                        type = "string",
+                                        description = "true to loop",
+                                        required = false
+                                    ),
+                                    ToolParameterSchema(
+                                        name = "volume",
+                                        type = "string",
+                                        description = "volume 0-100",
+                                        required = false
+                                    ),
+                                    ToolParameterSchema(
+                                        name = "position_ms",
+                                        type = "string",
+                                        description = "playback position in milliseconds for seek",
+                                        required = false
+                                    )
+                                ),
+                            details = """
+  - `play` starts a single track, `queue` appends to the current queue.
+  - `status` returns current track, position and queue length.
+"""
                         ),
                         ToolPrompt(
                             name = "apply_file",
@@ -53,452 +279,6 @@ object SystemToolPromptsInternal {
     1. **If you need to rewrite a whole existing file**: do **NOT** use apply_file to overwrite it. Instead, call `delete_file` first, then use `apply_file` with `type=create`.
     2. **If you need to modify an existing file**: you **MUST** use `type=replace` (or `type=delete`) and provide `old` / `new`. Do **NOT** delete the whole file and rewrite it.
 """
-                        ),
-                        ToolPrompt(
-                            name = "create_terminal_session",
-                            description = "Create or get a terminal session.",
-                            parametersStructured =
-                                listOf(
-                                    ToolParameterSchema(
-                                        name = "session_name",
-                                        type = "string",
-                                        description = "terminal session name",
-                                        required = true
-                                    )
-                                )
-                        ),
-                        ToolPrompt(
-                            name = "execute_in_terminal_session",
-                            description = "Execute a command in a terminal session and collect full output.",
-                            parametersStructured =
-                                listOf(
-                                    ToolParameterSchema(
-                                        name = "session_id",
-                                        type = "string",
-                                        description = "terminal session id",
-                                        required = true
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "command",
-                                        type = "string",
-                                        description = "command to execute",
-                                        required = true
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "timeout_ms",
-                                        type = "integer",
-                                        description = "optional, command timeout in milliseconds",
-                                        required = false,
-                                        default = "1800000"
-                                    )
-                                )
-                        ),
-                        ToolPrompt(
-                            name = "execute_hidden_terminal_command",
-                            description = "Execute a command in a hidden non-PTY terminal executor. Commands using the same executor_key reuse the same hidden login context and are not shown in the visible terminal UI.",
-                            parametersStructured =
-                                listOf(
-                                    ToolParameterSchema(
-                                        name = "command",
-                                        type = "string",
-                                        description = "command to execute",
-                                        required = true
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "executor_key",
-                                        type = "string",
-                                        description = "optional, hidden executor key used to reuse the same background shell context",
-                                        required = false,
-                                        default = "default"
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "timeout_ms",
-                                        type = "integer",
-                                        description = "optional, command timeout in milliseconds",
-                                        required = false,
-                                        default = "120000"
-                                    )
-                                )
-                        ),
-                        ToolPrompt(
-                            name = "input_in_terminal_session",
-                            description = "Write input to a terminal session. At least one of input or control is required. Typical usage is sending input first, then control=enter to submit.",
-                            parametersStructured =
-                                listOf(
-                                    ToolParameterSchema(
-                                        name = "session_id",
-                                        type = "string",
-                                        description = "terminal session id",
-                                        required = true
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "input",
-                                        type = "string",
-                                        description = "text to write to the terminal (can include newlines)",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "control",
-                                        type = "string",
-                                        description = "control key or modifier (e.g. enter/tab/esc/up/down/left/right/home/end/pageup/pagedown, or ctrl with input=c for Ctrl+C)",
-                                        required = false
-                                    )
-                                )
-                        ),
-                        ToolPrompt(
-                            name = "close_terminal_session",
-                            description = "Close a terminal session.",
-                            parametersStructured =
-                                listOf(
-                                    ToolParameterSchema(
-                                        name = "session_id",
-                                        type = "string",
-                                        description = "terminal session id",
-                                        required = true
-                                    )
-                                )
-                        ),
-                        ToolPrompt(
-                            name = "get_terminal_session_screen",
-                            description = "Get only the current visible PTY screen content for a terminal session (single screen, no scrollback/history).",
-                            parametersStructured =
-                                listOf(
-                                    ToolParameterSchema(
-                                        name = "session_id",
-                                        type = "string",
-                                        description = "terminal session id",
-                                        required = true
-                                    )
-                                )
-                        ),
-                        ToolPrompt(
-                            name = "music_play",
-                            description = "Play audio inside the app using the built-in music player.",
-                            parametersStructured =
-                                listOf(
-                                    ToolParameterSchema(
-                                        name = "source",
-                                        type = "string",
-                                        description = "audio source",
-                                        required = true
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "source_type",
-                                        type = "string",
-                                        description = "source type: path | url | uri",
-                                        required = true
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "title",
-                                        type = "string",
-                                        description = "optional display title",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "artist",
-                                        type = "string",
-                                        description = "optional display artist",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "loop",
-                                        type = "boolean",
-                                        description = "optional, repeat this track",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "volume",
-                                        type = "number",
-                                        description = "optional, 0 to 1",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "start_position_ms",
-                                        type = "integer",
-                                        description = "optional start position in milliseconds",
-                                        required = false
-                                    )
-                                )
-                        ),
-                        ToolPrompt(
-                            name = "music_play_queue",
-                            description = "Play an audio queue inside the app using the built-in music player.",
-                            parametersStructured =
-                                listOf(
-                                    ToolParameterSchema(
-                                        name = "items",
-                                        type = "array",
-                                        description = "track objects with source, source_type, optional title, optional artist",
-                                        required = true
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "loop",
-                                        type = "boolean",
-                                        description = "optional, repeat the queue",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "volume",
-                                        type = "number",
-                                        description = "optional, 0 to 1",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "start_index",
-                                        type = "integer",
-                                        description = "optional zero-based queue start index",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "start_position_ms",
-                                        type = "integer",
-                                        description = "optional start position in milliseconds for the first track",
-                                        required = false
-                                    )
-                                )
-                        ),
-                        ToolPrompt(
-                            name = "music_pause",
-                            description = "Pause the current app music playback.",
-                            parametersStructured = emptyList()
-                        ),
-                        ToolPrompt(
-                            name = "music_resume",
-                            description = "Resume the current app music playback.",
-                            parametersStructured = emptyList()
-                        ),
-                        ToolPrompt(
-                            name = "music_stop",
-                            description = "Stop the current app music playback.",
-                            parametersStructured = emptyList()
-                        ),
-                        ToolPrompt(
-                            name = "music_seek",
-                            description = "Seek the current app music playback.",
-                            parametersStructured =
-                                listOf(
-                                    ToolParameterSchema(
-                                        name = "position_ms",
-                                        type = "integer",
-                                        description = "target position in milliseconds",
-                                        required = true
-                                    )
-                                )
-                        ),
-                        ToolPrompt(
-                            name = "music_set_volume",
-                            description = "Set the current app music playback volume.",
-                            parametersStructured =
-                                listOf(
-                                    ToolParameterSchema(
-                                        name = "volume",
-                                        type = "number",
-                                        description = "volume from 0 to 1",
-                                        required = true
-                                    )
-                                )
-                        ),
-                        ToolPrompt(
-                            name = "music_status",
-                            description = "Get the current app music playback status.",
-                            parametersStructured = emptyList()
-                        ),
-                        ToolPrompt(
-                            name = "browser_click",
-                            description = "Click an element on the current page by browser_snapshot ref, including refs inside same-origin iframes.",
-                            parametersStructured =
-                                listOf(
-                                    ToolParameterSchema(name = "ref", type = "string", description = "target element ref from browser_snapshot output; provide ref or selector", required = false),
-                                    ToolParameterSchema(name = "selector", type = "string", description = "optional CSS selector fallback when ref is not available", required = false),
-                                    ToolParameterSchema(name = "element", type = "string", description = "optional, human-readable element description", required = false),
-                                    ToolParameterSchema(name = "doubleClick", type = "boolean", description = "optional, perform a double click instead of a single click", required = false, default = "false"),
-                                    ToolParameterSchema(name = "button", type = "string", description = "optional mouse button: left/right/middle", required = false, default = "left"),
-                                    ToolParameterSchema(name = "modifiers", type = "array", description = "optional modifier keys array: Alt/Control/ControlOrMeta/Meta/Shift", required = false)
-                                )
-                        ),
-                        ToolPrompt(
-                            name = "browser_close",
-                            description = "Close the current browser tab. Closing the last tab also closes the browser overlay.",
-                            parametersStructured = emptyList()
-                        ),
-                        ToolPrompt(
-                            name = "browser_close_all",
-                            description = "Close all browser tabs. This also closes the browser overlay.",
-                            parametersStructured = emptyList()
-                        ),
-                        ToolPrompt(
-                            name = "browser_console_messages",
-                            description = "Read browser console messages for the current page.",
-                            parametersStructured =
-                                listOf(
-                                    ToolParameterSchema(name = "level", type = "string", description = "optional console level: error/warning/info/debug", required = false, default = "info"),
-                                    ToolParameterSchema(name = "filename", type = "string", description = "optional output file name for large results", required = false)
-                                )
-                        ),
-                        ToolPrompt(
-                            name = "browser_drag",
-                            description = "Perform drag and drop between two page elements.",
-                            parametersStructured =
-                                listOf(
-                                    ToolParameterSchema(name = "startElement", type = "string", description = "human-readable source element description", required = true),
-                                    ToolParameterSchema(name = "startRef", type = "string", description = "source element ref from browser_snapshot output", required = true),
-                                    ToolParameterSchema(name = "endElement", type = "string", description = "human-readable target element description", required = true),
-                                    ToolParameterSchema(name = "endRef", type = "string", description = "target element ref from browser_snapshot output", required = true)
-                                )
-                        ),
-                        ToolPrompt(
-                            name = "browser_evaluate",
-                            description = "Evaluate a JavaScript function on the page or on a target element.",
-                            parametersStructured =
-                                listOf(
-                                    ToolParameterSchema(name = "function", type = "string", description = "() => { ... } or (element) => { ... }", required = true),
-                                    ToolParameterSchema(name = "element", type = "string", description = "optional, human-readable element description", required = false),
-                                    ToolParameterSchema(name = "ref", type = "string", description = "optional target element ref; required when element is provided", required = false)
-                                )
-                        ),
-                        ToolPrompt(
-                            name = "browser_file_upload",
-                            description = "Upload one or multiple files to the active file chooser. Omit paths to cancel the chooser.",
-                            parametersStructured =
-                                listOf(
-                                    ToolParameterSchema(name = "paths", type = "array", description = "optional absolute file paths", required = false)
-                                )
-                        ),
-                        ToolPrompt(
-                            name = "browser_fill_form",
-                            description = "Fill multiple form fields on the current page.",
-                            parametersStructured =
-                                listOf(
-                                    ToolParameterSchema(name = "fields", type = "array", description = "array of field objects with name/type/value plus ref or selector", required = true)
-                                )
-                        ),
-                        ToolPrompt(
-                            name = "browser_handle_dialog",
-                            description = "Accept or dismiss the currently open dialog.",
-                            parametersStructured =
-                                listOf(
-                                    ToolParameterSchema(name = "accept", type = "boolean", description = "true to accept, false to dismiss", required = true),
-                                    ToolParameterSchema(name = "promptText", type = "string", description = "optional prompt text when handling a prompt dialog", required = false)
-                                )
-                        ),
-                        ToolPrompt(
-                            name = "browser_hover",
-                            description = "Hover over an element on the current page.",
-                            parametersStructured =
-                                listOf(
-                                    ToolParameterSchema(name = "element", type = "string", description = "optional, human-readable element description", required = false),
-                                    ToolParameterSchema(name = "ref", type = "string", description = "target element ref from browser_snapshot output", required = true)
-                                )
-                        ),
-                        ToolPrompt(
-                            name = "browser_navigate",
-                            description = "Navigate the active browser tab to a URL. If no tab exists yet, the first tab is created automatically.",
-                            parametersStructured =
-                                listOf(
-                                    ToolParameterSchema(name = "url", type = "string", description = "target URL", required = true)
-                                )
-                        ),
-                        ToolPrompt(
-                            name = "browser_navigate_back",
-                            description = "Go back in the current tab history.",
-                            parametersStructured = emptyList()
-                        ),
-                        ToolPrompt(
-                            name = "browser_network_requests",
-                            description = "Read network requests recorded for the current page.",
-                            parametersStructured =
-                                listOf(
-                                    ToolParameterSchema(name = "includeStatic", type = "boolean", description = "optional, include static asset requests", required = false, default = "false"),
-                                    ToolParameterSchema(name = "filename", type = "string", description = "optional output file name for large results", required = false)
-                                )
-                        ),
-                        ToolPrompt(
-                            name = "browser_press_key",
-                            description = "Press a keyboard key in the current page.",
-                            parametersStructured =
-                                listOf(
-                                    ToolParameterSchema(name = "key", type = "string", description = "key name, for example ArrowLeft or a", required = true)
-                                )
-                        ),
-                        ToolPrompt(
-                            name = "browser_resize",
-                            description = "Resize the browser viewport.",
-                            parametersStructured =
-                                listOf(
-                                    ToolParameterSchema(name = "width", type = "number", description = "viewport width", required = true),
-                                    ToolParameterSchema(name = "height", type = "number", description = "viewport height", required = true)
-                                )
-                        ),
-                        ToolPrompt(
-                            name = "browser_run_code",
-                            description = "Run a Playwright-style code snippet against the current tab.",
-                            parametersStructured =
-                                listOf(
-                                    ToolParameterSchema(name = "code", type = "string", description = "Playwright-style JavaScript snippet", required = true)
-                                )
-                        ),
-                        ToolPrompt(
-                            name = "browser_select_option",
-                            description = "Select option values in a dropdown element.",
-                            parametersStructured =
-                                listOf(
-                                    ToolParameterSchema(name = "element", type = "string", description = "optional, human-readable element description", required = false),
-                                    ToolParameterSchema(name = "ref", type = "string", description = "target select element ref from browser_snapshot output", required = true),
-                                    ToolParameterSchema(name = "values", type = "array", description = "option values or visible texts to select", required = true)
-                                )
-                        ),
-                        ToolPrompt(
-                            name = "browser_snapshot",
-                            description = "Capture a structured accessibility-style snapshot of the current page, including same-origin iframe content.",
-                            parametersStructured =
-                                listOf(
-                                    ToolParameterSchema(name = "filename", type = "string", description = "optional output snapshot file name", required = false),
-                                    ToolParameterSchema(name = "selector", type = "string", description = "optional root element selector for a partial snapshot", required = false),
-                                    ToolParameterSchema(name = "depth", type = "integer", description = "optional snapshot tree depth limit", required = false)
-                                )
-                        ),
-                        ToolPrompt(
-                            name = "browser_take_screenshot",
-                            description = "Take a screenshot of the current page or of a specific element.",
-                            parametersStructured =
-                                listOf(
-                                    ToolParameterSchema(name = "type", type = "string", description = "optional image type: png or jpeg", required = false, default = "png"),
-                                    ToolParameterSchema(name = "filename", type = "string", description = "optional output file name", required = false),
-                                    ToolParameterSchema(name = "element", type = "string", description = "optional element description; when present ref is required", required = false),
-                                    ToolParameterSchema(name = "ref", type = "string", description = "optional element ref; when present element is required", required = false),
-                                    ToolParameterSchema(name = "fullPage", type = "boolean", description = "optional full-page capture; cannot be used with element screenshots", required = false, default = "false")
-                                )
-                        ),
-                        ToolPrompt(
-                            name = "browser_type",
-                            description = "Type text into an editable element.",
-                            parametersStructured =
-                                listOf(
-                                    ToolParameterSchema(name = "element", type = "string", description = "optional, human-readable element description", required = false),
-                                    ToolParameterSchema(name = "ref", type = "string", description = "target element ref from browser_snapshot output", required = true),
-                                    ToolParameterSchema(name = "text", type = "string", description = "text to type", required = true),
-                                    ToolParameterSchema(name = "submit", type = "boolean", description = "optional, press Enter after typing", required = false, default = "false"),
-                                    ToolParameterSchema(name = "slowly", type = "boolean", description = "optional, type character by character", required = false, default = "false")
-                                )
-                        ),
-                        ToolPrompt(
-                            name = "browser_wait_for",
-                            description = "Wait for text to appear, disappear, or for a duration to pass.",
-                            parametersStructured =
-                                listOf(
-                                    ToolParameterSchema(name = "time", type = "number", description = "optional wait duration in seconds", required = false),
-                                    ToolParameterSchema(name = "text", type = "string", description = "optional text that must appear", required = false),
-                                    ToolParameterSchema(name = "textGone", type = "string", description = "optional text that must disappear", required = false)
-                                )
-                        ),
-                        ToolPrompt(
-                            name = "browser_tabs",
-                            description = "List, create, select, or close browser tabs using 0-based indexes.",
-                            parametersStructured =
-                                listOf(
-                                    ToolParameterSchema(name = "action", type = "string", description = "one of: list, create, select, close", required = true),
-                                    ToolParameterSchema(name = "index", type = "integer", description = "optional tab index used by select or close", required = false)
-                                )
                         ),
                         ToolPrompt(
                             name = "calculate",
@@ -2788,165 +2568,6 @@ object SystemToolPromptsInternal {
                                 )
                         ),
                         ToolPrompt(
-                            name = "bluetooth_connect",
-                            description = "Connect to a Bluetooth classic device.",
-                            parametersStructured =
-                                listOf(
-                                    ToolParameterSchema("address", "string", "Bluetooth MAC address", true),
-                                    ToolParameterSchema("uuid", "string", "optional RFCOMM UUID", false)
-                                )
-                        ),
-                        ToolPrompt(
-                            name = "bluetooth_listen",
-                            description = "Listen for another device connecting to this phone over Bluetooth classic.",
-                            parametersStructured =
-                                listOf(
-                                    ToolParameterSchema("name", "string", "optional service name", false, "Operit Bluetooth"),
-                                    ToolParameterSchema("uuid", "string", "optional RFCOMM UUID", false)
-                                )
-                        ),
-                        ToolPrompt(
-                            name = "bluetooth_accept",
-                            description = "Accept an incoming Bluetooth classic connection from a listener session.",
-                            parametersStructured =
-                                listOf(
-                                    ToolParameterSchema("listener_session_id", "string", "listener session ID", true),
-                                    ToolParameterSchema("timeout_ms", "integer", "optional wait time in milliseconds", false, "30000")
-                                )
-                        ),
-                        ToolPrompt(
-                            name = "bluetooth_send",
-                            description = "Send text or base64 bytes to a Bluetooth classic session.",
-                            parametersStructured =
-                                listOf(
-                                    ToolParameterSchema("session_id", "string", "Bluetooth session ID", true),
-                                    ToolParameterSchema("text", "string", "UTF-8 text to send", false),
-                                    ToolParameterSchema("data_base64", "string", "base64 bytes to send", false)
-                                )
-                        ),
-                        ToolPrompt(
-                            name = "bluetooth_read",
-                            description = "Read text or bytes from a Bluetooth classic session.",
-                            parametersStructured =
-                                listOf(
-                                    ToolParameterSchema("session_id", "string", "Bluetooth session ID", true),
-                                    ToolParameterSchema("max_bytes", "integer", "optional maximum bytes to read", false, "4096"),
-                                    ToolParameterSchema("timeout_ms", "integer", "optional wait time in milliseconds", false, "3000")
-                                )
-                        ),
-                        ToolPrompt(
-                            name = "bluetooth_send_and_read",
-                            description = "Send text or bytes to a Bluetooth classic session and read the response.",
-                            parametersStructured =
-                                listOf(
-                                    ToolParameterSchema("session_id", "string", "Bluetooth session ID", true),
-                                    ToolParameterSchema("text", "string", "UTF-8 text to send", false),
-                                    ToolParameterSchema("data_base64", "string", "base64 bytes to send", false),
-                                    ToolParameterSchema("max_bytes", "integer", "optional maximum bytes to read", false, "4096"),
-                                    ToolParameterSchema("timeout_ms", "integer", "optional wait time in milliseconds", false, "3000")
-                                )
-                        ),
-                        ToolPrompt(
-                            name = "bluetooth_close",
-                            description = "Close a Bluetooth classic, listener, or BLE session.",
-                            parametersStructured = listOf(ToolParameterSchema("session_id", "string", "Bluetooth session ID", true))
-                        ),
-                        ToolPrompt(
-                            name = "bluetooth_ble_connect",
-                            description = "Connect to a BLE device.",
-                            parametersStructured =
-                                listOf(
-                                    ToolParameterSchema("address", "string", "Bluetooth MAC address", true),
-                                    ToolParameterSchema("auto_connect", "boolean", "optional BLE autoConnect flag", false, "false")
-                                )
-                        ),
-                        ToolPrompt(
-                            name = "bluetooth_ble_discover_services",
-                            description = "Discover BLE services and characteristics.",
-                            parametersStructured =
-                                listOf(
-                                    ToolParameterSchema("session_id", "string", "BLE session ID", true),
-                                    ToolParameterSchema("timeout_ms", "integer", "optional wait time in milliseconds", false, "10000")
-                                )
-                        ),
-                        ToolPrompt(
-                            name = "bluetooth_ble_read_characteristic",
-                            description = "Read a BLE characteristic.",
-                            parametersStructured =
-                                listOf(
-                                    ToolParameterSchema("session_id", "string", "BLE session ID", true),
-                                    ToolParameterSchema("service_uuid", "string", "service UUID", true),
-                                    ToolParameterSchema("characteristic_uuid", "string", "characteristic UUID", true),
-                                    ToolParameterSchema("timeout_ms", "integer", "optional wait time in milliseconds", false, "5000")
-                                )
-                        ),
-                        ToolPrompt(
-                            name = "bluetooth_ble_write_characteristic",
-                            description = "Write text or base64 bytes to a BLE characteristic.",
-                            parametersStructured =
-                                listOf(
-                                    ToolParameterSchema("session_id", "string", "BLE session ID", true),
-                                    ToolParameterSchema("service_uuid", "string", "service UUID", true),
-                                    ToolParameterSchema("characteristic_uuid", "string", "characteristic UUID", true),
-                                    ToolParameterSchema("text", "string", "UTF-8 text to write", false),
-                                    ToolParameterSchema("data_base64", "string", "base64 bytes to write", false)
-                                )
-                        ),
-                        ToolPrompt(
-                            name = "bluetooth_ble_write_and_read_characteristic",
-                            description = "Write text or base64 bytes to a BLE characteristic and read another characteristic response.",
-                            parametersStructured =
-                                listOf(
-                                    ToolParameterSchema("session_id", "string", "BLE session ID", true),
-                                    ToolParameterSchema("write_service_uuid", "string", "write service UUID", true),
-                                    ToolParameterSchema("write_characteristic_uuid", "string", "write characteristic UUID", true),
-                                    ToolParameterSchema("read_service_uuid", "string", "read service UUID", true),
-                                    ToolParameterSchema("read_characteristic_uuid", "string", "read characteristic UUID", true),
-                                    ToolParameterSchema("text", "string", "UTF-8 text to write", false),
-                                    ToolParameterSchema("data_base64", "string", "base64 bytes to write", false),
-                                    ToolParameterSchema("timeout_ms", "integer", "optional wait time in milliseconds", false, "5000")
-                                )
-                        ),
-                        ToolPrompt(
-                            name = "bluetooth_ble_subscribe_characteristic",
-                            description = "Subscribe or unsubscribe BLE characteristic notifications.",
-                            parametersStructured =
-                                listOf(
-                                    ToolParameterSchema("session_id", "string", "BLE session ID", true),
-                                    ToolParameterSchema("service_uuid", "string", "service UUID", true),
-                                    ToolParameterSchema("characteristic_uuid", "string", "characteristic UUID", true),
-                                    ToolParameterSchema("enable", "boolean", "optional subscription state", false, "true")
-                                )
-                        ),
-                        ToolPrompt(
-                            name = "bluetooth_ble_read_notifications",
-                            description = "Read received BLE notifications.",
-                            parametersStructured =
-                                listOf(
-                                    ToolParameterSchema("session_id", "string", "BLE session ID", true),
-                                    ToolParameterSchema("limit", "integer", "optional notification count", false, "20")
-                                )
-                        )
-                    )
-            ),
-            SystemToolPromptCategory(
-                categoryName = "FFmpeg Tools",
-                tools =
-                    listOf(
-                        ToolPrompt(
-                            name = "ffmpeg_execute",
-                            description = "Execute an FFmpeg command (arguments only; do not include the leading ffmpeg).",
-                            parametersStructured =
-                                listOf(
-                                    ToolParameterSchema(
-                                        name = "command",
-                                        type = "string",
-                                        description = "FFmpeg command arguments only, without the leading ffmpeg",
-                                        required = true
-                                    )
-                                )
-                        ),
-                        ToolPrompt(
                             name = "ffmpeg_info",
                             description = "Get FFmpeg information.",
                             parametersStructured = listOf()
@@ -3011,6 +2632,245 @@ object SystemToolPromptsInternal {
                 tools =
                     listOf(
                         ToolPrompt(
+                            name = "shell",
+                            description = "在设备（Android）或 Linux 容器中执行 shell 命令；交互式终端会话也由本工具驱动。",
+                            parametersStructured =
+                                listOf(
+                                    ToolParameterSchema(
+                                        name = "env",
+                                        type = "string",
+                                        description = "执行环境：android | linux（默认 android）",
+                                        required = true
+                                    ),
+                                    ToolParameterSchema(
+                                        name = "action",
+                                        type = "string",
+                                        description = "exec | create | input | screen | close（默认 exec）",
+                                        required = false
+                                    ),
+                                    ToolParameterSchema(
+                                        name = "command",
+                                        type = "string",
+                                        description = "要执行的命令（action=exec）",
+                                        required = false
+                                    ),
+                                    ToolParameterSchema(
+                                        name = "session_id",
+                                        type = "string",
+                                        description = "终端会话 id（action=input/screen/close）",
+                                        required = false
+                                    ),
+                                    ToolParameterSchema(
+                                        name = "session_name",
+                                        type = "string",
+                                        description = "会话名（action=create）",
+                                        required = false
+                                    ),
+                                    ToolParameterSchema(
+                                        name = "input",
+                                        type = "string",
+                                        description = "写入会话的文本（action=input）",
+                                        required = false
+                                    ),
+                                    ToolParameterSchema(
+                                        name = "control",
+                                        type = "string",
+                                        description = "控制键，例如 enter / ctrl",
+                                        required = false
+                                    ),
+                                    ToolParameterSchema(
+                                        name = "timeout_ms",
+                                        type = "string",
+                                        description = "超时毫秒数",
+                                        required = false
+                                    )
+                                ),
+                            details = """
+  - `env=android` 走设备 shell（有 root/Shizuku 时自动提权）。
+  - `env=linux` 走常驻 Linux 容器；不传 `session_id` 时为一次性命令。
+  - `create|input|screen|close` 管理交互会话，`session_id` 由 `create` 返回。
+  - 输出过大会被截断，尽量用精确命令代替整文件输出。
+"""
+                        ),
+                        ToolPrompt(
+                            name = "browser",
+                            description = "驱动无头浏览器：导航、点击、输入、快照、截图、执行 JS。",
+                            parametersStructured =
+                                listOf(
+                                    ToolParameterSchema(
+                                        name = "action",
+                                        type = "string",
+                                        description = "navigate | click | type | snapshot | screenshot | evaluate | fill_form | select_option | hover | drag | press_key | wait_for | tabs | close | console_messages | network_requests | resize | file_upload | handle_dialog | navigate_back | run_code",
+                                        required = true
+                                    ),
+                                    ToolParameterSchema(
+                                        name = "url",
+                                        type = "string",
+                                        description = "navigate 的目标地址",
+                                        required = false
+                                    ),
+                                    ToolParameterSchema(
+                                        name = "ref",
+                                        type = "string",
+                                        description = "最近一次快照里的元素 ref",
+                                        required = false
+                                    ),
+                                    ToolParameterSchema(
+                                        name = "text",
+                                        type = "string",
+                                        description = "要输入或设置的值",
+                                        required = false
+                                    ),
+                                    ToolParameterSchema(
+                                        name = "code",
+                                        type = "string",
+                                        description = "evaluate/run_code 的 JS 源码",
+                                        required = false
+                                    ),
+                                    ToolParameterSchema(
+                                        name = "selector",
+                                        type = "string",
+                                        description = "没有 ref 时的 CSS 选择器",
+                                        required = false
+                                    ),
+                                    ToolParameterSchema(
+                                        name = "fields",
+                                        type = "string",
+                                        description = "fill_form 用的 {ref,value} 数组 JSON",
+                                        required = false
+                                    ),
+                                    ToolParameterSchema(
+                                        name = "key",
+                                        type = "string",
+                                        description = "press_key 的按键名",
+                                        required = false
+                                    ),
+                                    ToolParameterSchema(
+                                        name = "path",
+                                        type = "string",
+                                        description = "截图输出路径或上传文件路径",
+                                        required = false
+                                    ),
+                                    ToolParameterSchema(
+                                        name = "timeout_ms",
+                                        type = "string",
+                                        description = "等待超时毫秒数",
+                                        required = false
+                                    )
+                                ),
+                            details = """
+  - 点击/输入前必须先 `action=snapshot`，并使用返回的 `ref`。
+  - `screenshot` 会把 PNG 写到 `path`。
+  - 导航后 ref 失效，需要重新快照。
+"""
+                        ),
+                        ToolPrompt(
+                            name = "bluetooth",
+                            description = "与蓝牙经典设备及 BLE 设备通信：扫描、配对、连接、收发、订阅通知。",
+                            parametersStructured =
+                                listOf(
+                                    ToolParameterSchema(
+                                        name = "action",
+                                        type = "string",
+                                        description = "state | enable | bonded | scan | connect | listen | accept | send | read | send_and_read | close | ble_connect | ble_discover | ble_read | ble_write | ble_write_and_read | ble_subscribe | ble_notifications",
+                                        required = true
+                                    ),
+                                    ToolParameterSchema(
+                                        name = "address",
+                                        type = "string",
+                                        description = "设备 MAC 地址",
+                                        required = false
+                                    ),
+                                    ToolParameterSchema(
+                                        name = "name",
+                                        type = "string",
+                                        description = "设备名（扫描或按名连接）",
+                                        required = false
+                                    ),
+                                    ToolParameterSchema(
+                                        name = "uuid",
+                                        type = "string",
+                                        description = "服务/特征 UUID",
+                                        required = false
+                                    ),
+                                    ToolParameterSchema(
+                                        name = "data",
+                                        type = "string",
+                                        description = "要发送的数据（base64 或 utf8 文本）",
+                                        required = false
+                                    ),
+                                    ToolParameterSchema(
+                                        name = "timeout_ms",
+                                        type = "string",
+                                        description = "操作超时毫秒数",
+                                        required = false
+                                    )
+                                ),
+                            details = """
+  - 扫描需要权限，缺权限时返回结构化错误。
+  - `ble_subscribe` 保持订阅，用 `ble_notifications` 取回数据。
+"""
+                        ),
+                        ToolPrompt(
+                            name = "music",
+                            description = "控制本地音乐播放：播放、入队、暂停、继续、停止、跳转、音量、状态。",
+                            parametersStructured =
+                                listOf(
+                                    ToolParameterSchema(
+                                        name = "action",
+                                        type = "string",
+                                        description = "play | queue | pause | resume | stop | seek | volume | status",
+                                        required = true
+                                    ),
+                                    ToolParameterSchema(
+                                        name = "source",
+                                        type = "string",
+                                        description = "play 的文件路径或 URL",
+                                        required = false
+                                    ),
+                                    ToolParameterSchema(
+                                        name = "source_type",
+                                        type = "string",
+                                        description = "auto | file | url",
+                                        required = false
+                                    ),
+                                    ToolParameterSchema(
+                                        name = "title",
+                                        type = "string",
+                                        description = "显示标题",
+                                        required = false
+                                    ),
+                                    ToolParameterSchema(
+                                        name = "artist",
+                                        type = "string",
+                                        description = "显示艺术家",
+                                        required = false
+                                    ),
+                                    ToolParameterSchema(
+                                        name = "loop",
+                                        type = "string",
+                                        description = "true 表示循环",
+                                        required = false
+                                    ),
+                                    ToolParameterSchema(
+                                        name = "volume",
+                                        type = "string",
+                                        description = "音量 0-100",
+                                        required = false
+                                    ),
+                                    ToolParameterSchema(
+                                        name = "position_ms",
+                                        type = "string",
+                                        description = "seek 的位置毫秒",
+                                        required = false
+                                    )
+                                ),
+                            details = """
+  - `play` 播单曲，`queue` 追加到队列。
+  - `status` 返回当前曲目、进度与队列长度。
+"""
+                        ),
+                        ToolPrompt(
                             name = "execute_shell",
                             description = "执行设备 Shell 命令。",
                             parametersStructured =
@@ -3051,452 +2911,6 @@ object SystemToolPromptsInternal {
     1. **如果需要重写整个已存在文件**：不要用 apply_file 直接覆盖。请先 `delete_file`，再使用 `apply_file` 且 `type=create`。
     2. **如果需要修改已存在文件**：必须用 `type=replace`（或 `type=delete`）并提供 `old/new`（或 `old`）。不要删除整个文件再重写。
 """
-                        ),
-                        ToolPrompt(
-                            name = "create_terminal_session",
-                            description = "创建或获取终端会话。",
-                            parametersStructured =
-                                listOf(
-                                    ToolParameterSchema(
-                                        name = "session_name",
-                                        type = "string",
-                                        description = "终端会话名称",
-                                        required = true
-                                    )
-                                )
-                        ),
-                        ToolPrompt(
-                            name = "execute_in_terminal_session",
-                            description = "在终端会话中执行命令，并一次性返回完整输出。",
-                            parametersStructured =
-                                listOf(
-                                    ToolParameterSchema(
-                                        name = "session_id",
-                                        type = "string",
-                                        description = "终端会话 ID",
-                                        required = true
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "command",
-                                        type = "string",
-                                        description = "要执行的命令",
-                                        required = true
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "timeout_ms",
-                                        type = "integer",
-                                        description = "可选，超时时间（毫秒）",
-                                        required = false,
-                                        default = "1800000"
-                                    )
-                                )
-                        ),
-                        ToolPrompt(
-                            name = "execute_hidden_terminal_command",
-                            description = "在隐藏的非 PTY 终端执行器中执行命令。使用相同 executor_key 的命令会复用同一个后台登录上下文，且不会显示在可见终端 UI 中。",
-                            parametersStructured =
-                                listOf(
-                                    ToolParameterSchema(
-                                        name = "command",
-                                        type = "string",
-                                        description = "要执行的命令",
-                                        required = true
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "executor_key",
-                                        type = "string",
-                                        description = "可选，用于复用同一个后台 shell 上下文的隐藏执行器 key",
-                                        required = false,
-                                        default = "default"
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "timeout_ms",
-                                        type = "integer",
-                                        description = "可选，超时时间（毫秒）",
-                                        required = false,
-                                        default = "120000"
-                                    )
-                                )
-                        ),
-                        ToolPrompt(
-                            name = "input_in_terminal_session",
-                            description = "向终端会话写入输入。input 与 control 至少传一个。通常先发送 input，再发送 control=enter 提交内容。",
-                            parametersStructured =
-                                listOf(
-                                    ToolParameterSchema(
-                                        name = "session_id",
-                                        type = "string",
-                                        description = "终端会话 ID",
-                                        required = true
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "input",
-                                        type = "string",
-                                        description = "要写入终端的文本（可包含换行）",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "control",
-                                        type = "string",
-                                        description = "控制键或修饰键（如 enter/tab/esc/up/down/left/right/home/end/pageup/pagedown，或 control=ctrl 且 input=c 表示 Ctrl+C）",
-                                        required = false
-                                    )
-                                )
-                        ),
-                        ToolPrompt(
-                            name = "close_terminal_session",
-                            description = "关闭终端会话。",
-                            parametersStructured =
-                                listOf(
-                                    ToolParameterSchema(
-                                        name = "session_id",
-                                        type = "string",
-                                        description = "终端会话 ID",
-                                        required = true
-                                    )
-                                )
-                        ),
-                        ToolPrompt(
-                            name = "get_terminal_session_screen",
-                            description = "获取终端会话当前可见 PTY 屏幕内容（仅一屏，不包含历史滚动缓冲）。",
-                            parametersStructured =
-                                listOf(
-                                    ToolParameterSchema(
-                                        name = "session_id",
-                                        type = "string",
-                                        description = "终端会话 ID",
-                                        required = true
-                                    )
-                                )
-                        ),
-                        ToolPrompt(
-                            name = "music_play",
-                            description = "使用应用内置音乐播放器播放音频。",
-                            parametersStructured =
-                                listOf(
-                                    ToolParameterSchema(
-                                        name = "source",
-                                        type = "string",
-                                        description = "音频来源",
-                                        required = true
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "source_type",
-                                        type = "string",
-                                        description = "来源类型：path | url | uri",
-                                        required = true
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "title",
-                                        type = "string",
-                                        description = "可选，显示标题",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "artist",
-                                        type = "string",
-                                        description = "可选，显示艺术家",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "loop",
-                                        type = "boolean",
-                                        description = "可选，循环当前曲目",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "volume",
-                                        type = "number",
-                                        description = "可选，0 到 1",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "start_position_ms",
-                                        type = "integer",
-                                        description = "可选，开始播放位置，单位毫秒",
-                                        required = false
-                                    )
-                                )
-                        ),
-                        ToolPrompt(
-                            name = "music_play_queue",
-                            description = "使用应用内置音乐播放器播放音频队列。",
-                            parametersStructured =
-                                listOf(
-                                    ToolParameterSchema(
-                                        name = "items",
-                                        type = "array",
-                                        description = "曲目对象数组，包含 source、source_type，可选 title、artist",
-                                        required = true
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "loop",
-                                        type = "boolean",
-                                        description = "可选，循环队列",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "volume",
-                                        type = "number",
-                                        description = "可选，0 到 1",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "start_index",
-                                        type = "integer",
-                                        description = "可选，从队列第几个曲目开始，0 为第一首",
-                                        required = false
-                                    ),
-                                    ToolParameterSchema(
-                                        name = "start_position_ms",
-                                        type = "integer",
-                                        description = "可选，第一首开始播放位置，单位毫秒",
-                                        required = false
-                                    )
-                                )
-                        ),
-                        ToolPrompt(
-                            name = "music_pause",
-                            description = "暂停当前应用内音乐播放。",
-                            parametersStructured = emptyList()
-                        ),
-                        ToolPrompt(
-                            name = "music_resume",
-                            description = "继续当前应用内音乐播放。",
-                            parametersStructured = emptyList()
-                        ),
-                        ToolPrompt(
-                            name = "music_stop",
-                            description = "停止当前应用内音乐播放。",
-                            parametersStructured = emptyList()
-                        ),
-                        ToolPrompt(
-                            name = "music_seek",
-                            description = "跳转当前应用内音乐播放位置。",
-                            parametersStructured =
-                                listOf(
-                                    ToolParameterSchema(
-                                        name = "position_ms",
-                                        type = "integer",
-                                        description = "目标位置，单位毫秒",
-                                        required = true
-                                    )
-                                )
-                        ),
-                        ToolPrompt(
-                            name = "music_set_volume",
-                            description = "设置当前应用内音乐播放音量。",
-                            parametersStructured =
-                                listOf(
-                                    ToolParameterSchema(
-                                        name = "volume",
-                                        type = "number",
-                                        description = "音量，0 到 1",
-                                        required = true
-                                    )
-                                )
-                        ),
-                        ToolPrompt(
-                            name = "music_status",
-                            description = "获取当前应用内音乐播放状态。",
-                            parametersStructured = emptyList()
-                        ),
-                        ToolPrompt(
-                            name = "browser_click",
-                            description = "按 browser_snapshot 的 ref 点击当前页面元素，包括同源 iframe 内的 ref。",
-                            parametersStructured =
-                                listOf(
-                                    ToolParameterSchema(name = "ref", type = "string", description = "来自 browser_snapshot 输出的目标元素 ref；ref 和 selector 至少提供一个", required = false),
-                                    ToolParameterSchema(name = "selector", type = "string", description = "可选，ref 不可用时的 CSS 选择器兜底", required = false),
-                                    ToolParameterSchema(name = "element", type = "string", description = "可选，人类可读元素描述", required = false),
-                                    ToolParameterSchema(name = "doubleClick", type = "boolean", description = "可选，是否双击", required = false, default = "false"),
-                                    ToolParameterSchema(name = "button", type = "string", description = "可选鼠标按键：left/right/middle", required = false, default = "left"),
-                                    ToolParameterSchema(name = "modifiers", type = "array", description = "可选修饰键数组：Alt/Control/ControlOrMeta/Meta/Shift", required = false)
-                                )
-                        ),
-                        ToolPrompt(
-                            name = "browser_close",
-                            description = "关闭当前浏览器 tab。关闭最后一个 tab 时也会关闭浏览器浮窗。",
-                            parametersStructured = emptyList()
-                        ),
-                        ToolPrompt(
-                            name = "browser_close_all",
-                            description = "关闭全部浏览器 tab，并关闭浏览器浮窗。",
-                            parametersStructured = emptyList()
-                        ),
-                        ToolPrompt(
-                            name = "browser_console_messages",
-                            description = "读取当前页面的浏览器控制台消息。",
-                            parametersStructured =
-                                listOf(
-                                    ToolParameterSchema(name = "level", type = "string", description = "可选，控制台级别：error/warning/info/debug", required = false, default = "info"),
-                                    ToolParameterSchema(name = "filename", type = "string", description = "可选，大结果输出文件名", required = false)
-                                )
-                        ),
-                        ToolPrompt(
-                            name = "browser_drag",
-                            description = "在两个页面元素之间执行拖拽。",
-                            parametersStructured =
-                                listOf(
-                                    ToolParameterSchema(name = "startElement", type = "string", description = "源元素的人类可读描述", required = true),
-                                    ToolParameterSchema(name = "startRef", type = "string", description = "源元素 ref", required = true),
-                                    ToolParameterSchema(name = "endElement", type = "string", description = "目标元素的人类可读描述", required = true),
-                                    ToolParameterSchema(name = "endRef", type = "string", description = "目标元素 ref", required = true)
-                                )
-                        ),
-                        ToolPrompt(
-                            name = "browser_evaluate",
-                            description = "在页面上或目标元素上执行 JavaScript 函数。",
-                            parametersStructured =
-                                listOf(
-                                    ToolParameterSchema(name = "function", type = "string", description = "() => { ... } 或 (element) => { ... }", required = true),
-                                    ToolParameterSchema(name = "element", type = "string", description = "可选，人类可读元素描述", required = false),
-                                    ToolParameterSchema(name = "ref", type = "string", description = "可选，目标元素 ref；提供 element 时必须同时提供", required = false)
-                                )
-                        ),
-                        ToolPrompt(
-                            name = "browser_file_upload",
-                            description = "向当前 file chooser 上传一个或多个文件。不传 paths 时取消选择器。",
-                            parametersStructured =
-                                listOf(
-                                    ToolParameterSchema(name = "paths", type = "array", description = "可选，绝对文件路径数组", required = false)
-                                )
-                        ),
-                        ToolPrompt(
-                            name = "browser_fill_form",
-                            description = "批量填写当前页面的多个表单字段。",
-                            parametersStructured =
-                                listOf(
-                                    ToolParameterSchema(name = "fields", type = "array", description = "字段对象数组，每项包含 name/type/value 以及 ref 或 selector", required = true)
-                                )
-                        ),
-                        ToolPrompt(
-                            name = "browser_handle_dialog",
-                            description = "接受或取消当前打开的对话框。",
-                            parametersStructured =
-                                listOf(
-                                    ToolParameterSchema(name = "accept", type = "boolean", description = "true 表示接受，false 表示取消", required = true),
-                                    ToolParameterSchema(name = "promptText", type = "string", description = "可选，处理 prompt 时输入的文本", required = false)
-                                )
-                        ),
-                        ToolPrompt(
-                            name = "browser_hover",
-                            description = "悬停到当前页面的目标元素上。",
-                            parametersStructured =
-                                listOf(
-                                    ToolParameterSchema(name = "element", type = "string", description = "可选，人类可读元素描述", required = false),
-                                    ToolParameterSchema(name = "ref", type = "string", description = "目标元素 ref", required = true)
-                                )
-                        ),
-                        ToolPrompt(
-                            name = "browser_navigate",
-                            description = "让当前活动 tab 跳转到指定 URL。若当前没有 tab，会自动创建首个 tab。",
-                            parametersStructured =
-                                listOf(
-                                    ToolParameterSchema(name = "url", type = "string", description = "目标 URL", required = true)
-                                )
-                        ),
-                        ToolPrompt(
-                            name = "browser_navigate_back",
-                            description = "在当前 tab 历史中后退。",
-                            parametersStructured = emptyList()
-                        ),
-                        ToolPrompt(
-                            name = "browser_network_requests",
-                            description = "读取当前页面记录到的网络请求。",
-                            parametersStructured =
-                                listOf(
-                                    ToolParameterSchema(name = "includeStatic", type = "boolean", description = "可选，是否包含静态资源请求", required = false, default = "false"),
-                                    ToolParameterSchema(name = "filename", type = "string", description = "可选，大结果输出文件名", required = false)
-                                )
-                        ),
-                        ToolPrompt(
-                            name = "browser_press_key",
-                            description = "在当前页面按下一个键盘按键。",
-                            parametersStructured =
-                                listOf(
-                                    ToolParameterSchema(name = "key", type = "string", description = "按键名，例如 ArrowLeft 或 a", required = true)
-                                )
-                        ),
-                        ToolPrompt(
-                            name = "browser_resize",
-                            description = "调整浏览器视口大小。",
-                            parametersStructured =
-                                listOf(
-                                    ToolParameterSchema(name = "width", type = "number", description = "视口宽度", required = true),
-                                    ToolParameterSchema(name = "height", type = "number", description = "视口高度", required = true)
-                                )
-                        ),
-                        ToolPrompt(
-                            name = "browser_run_code",
-                            description = "运行 Playwright 风格的代码片段。",
-                            parametersStructured =
-                                listOf(
-                                    ToolParameterSchema(name = "code", type = "string", description = "Playwright 风格 JavaScript 代码片段", required = true)
-                                )
-                        ),
-                        ToolPrompt(
-                            name = "browser_select_option",
-                            description = "在下拉元素中选择一个或多个选项值。",
-                            parametersStructured =
-                                listOf(
-                                    ToolParameterSchema(name = "element", type = "string", description = "可选，人类可读元素描述", required = false),
-                                    ToolParameterSchema(name = "ref", type = "string", description = "来自 browser_snapshot 输出的目标下拉元素 ref", required = true),
-                                    ToolParameterSchema(name = "values", type = "array", description = "要选择的值或可见文本数组", required = true)
-                                )
-                        ),
-                        ToolPrompt(
-                            name = "browser_snapshot",
-                            description = "抓取当前页面的结构化无障碍风格快照，包括同源 iframe 内容。",
-                            parametersStructured =
-                                listOf(
-                                    ToolParameterSchema(name = "filename", type = "string", description = "可选，输出快照文件名", required = false),
-                                    ToolParameterSchema(name = "selector", type = "string", description = "可选，局部快照的根元素选择器", required = false),
-                                    ToolParameterSchema(name = "depth", type = "integer", description = "可选，快照树深度限制", required = false)
-                                )
-                        ),
-                        ToolPrompt(
-                            name = "browser_take_screenshot",
-                            description = "截取当前页面或特定元素的截图。",
-                            parametersStructured =
-                                listOf(
-                                    ToolParameterSchema(name = "type", type = "string", description = "可选，图片类型：png 或 jpeg", required = false, default = "png"),
-                                    ToolParameterSchema(name = "filename", type = "string", description = "可选，输出文件名", required = false),
-                                    ToolParameterSchema(name = "element", type = "string", description = "可选，元素描述；提供时必须同时提供 ref", required = false),
-                                    ToolParameterSchema(name = "ref", type = "string", description = "可选，元素 ref；提供时必须同时提供 element", required = false),
-                                    ToolParameterSchema(name = "fullPage", type = "boolean", description = "可选，是否整页截图；元素截图时不可使用", required = false, default = "false")
-                                )
-                        ),
-                        ToolPrompt(
-                            name = "browser_type",
-                            description = "向可编辑元素输入文本。",
-                            parametersStructured =
-                                listOf(
-                                    ToolParameterSchema(name = "element", type = "string", description = "可选，人类可读元素描述", required = false),
-                                    ToolParameterSchema(name = "ref", type = "string", description = "来自 browser_snapshot 输出的目标元素 ref", required = true),
-                                    ToolParameterSchema(name = "text", type = "string", description = "要输入的文本", required = true),
-                                    ToolParameterSchema(name = "submit", type = "boolean", description = "可选，输入后是否按 Enter 提交", required = false, default = "false"),
-                                    ToolParameterSchema(name = "slowly", type = "boolean", description = "可选，是否逐字符输入", required = false, default = "false")
-                                )
-                        ),
-                        ToolPrompt(
-                            name = "browser_wait_for",
-                            description = "等待文本出现、消失，或等待指定时长。",
-                            parametersStructured =
-                                listOf(
-                                    ToolParameterSchema(name = "time", type = "number", description = "可选，等待秒数", required = false),
-                                    ToolParameterSchema(name = "text", type = "string", description = "可选，等待出现的文本", required = false),
-                                    ToolParameterSchema(name = "textGone", type = "string", description = "可选，等待消失的文本", required = false)
-                                )
-                        ),
-                        ToolPrompt(
-                            name = "browser_tabs",
-                            description = "使用 0-based 索引列出、创建、切换或关闭浏览器 tab。",
-                            parametersStructured =
-                                listOf(
-                                    ToolParameterSchema(name = "action", type = "string", description = "list/create/select/close 之一", required = true),
-                                    ToolParameterSchema(name = "index", type = "integer", description = "可选，select 或 close 使用的 tab 索引", required = false)
-                                )
                         ),
                         ToolPrompt(
                             name = "calculate",
@@ -5783,165 +5197,6 @@ object SystemToolPromptsInternal {
                                 listOf(
                                     ToolParameterSchema("duration_ms", "integer", "可选，扫描时长毫秒", false, "10000"),
                                     ToolParameterSchema("include_ble", "boolean", "可选，包含 BLE 扫描", false, "true")
-                                )
-                        ),
-                        ToolPrompt(
-                            name = "bluetooth_connect",
-                            description = "连接蓝牙 Classic 设备。",
-                            parametersStructured =
-                                listOf(
-                                    ToolParameterSchema("address", "string", "蓝牙 MAC 地址", true),
-                                    ToolParameterSchema("uuid", "string", "可选，RFCOMM UUID", false)
-                                )
-                        ),
-                        ToolPrompt(
-                            name = "bluetooth_listen",
-                            description = "监听其他设备通过蓝牙 Classic 连接本机。",
-                            parametersStructured =
-                                listOf(
-                                    ToolParameterSchema("name", "string", "可选，服务名", false, "Operit Bluetooth"),
-                                    ToolParameterSchema("uuid", "string", "可选，RFCOMM UUID", false)
-                                )
-                        ),
-                        ToolPrompt(
-                            name = "bluetooth_accept",
-                            description = "从蓝牙 Classic 监听会话接受一个传入连接。",
-                            parametersStructured =
-                                listOf(
-                                    ToolParameterSchema("listener_session_id", "string", "监听会话 ID", true),
-                                    ToolParameterSchema("timeout_ms", "integer", "可选，等待毫秒数", false, "30000")
-                                )
-                        ),
-                        ToolPrompt(
-                            name = "bluetooth_send",
-                            description = "向蓝牙 Classic 会话发送文本或 base64 字节。",
-                            parametersStructured =
-                                listOf(
-                                    ToolParameterSchema("session_id", "string", "蓝牙会话 ID", true),
-                                    ToolParameterSchema("text", "string", "要发送的 UTF-8 文本", false),
-                                    ToolParameterSchema("data_base64", "string", "要发送的 base64 字节", false)
-                                )
-                        ),
-                        ToolPrompt(
-                            name = "bluetooth_read",
-                            description = "从蓝牙 Classic 会话读取文本或字节。",
-                            parametersStructured =
-                                listOf(
-                                    ToolParameterSchema("session_id", "string", "蓝牙会话 ID", true),
-                                    ToolParameterSchema("max_bytes", "integer", "可选，最大读取字节数", false, "4096"),
-                                    ToolParameterSchema("timeout_ms", "integer", "可选，等待毫秒数", false, "3000")
-                                )
-                        ),
-                        ToolPrompt(
-                            name = "bluetooth_send_and_read",
-                            description = "向蓝牙 Classic 会话发送文本或字节并读取响应。",
-                            parametersStructured =
-                                listOf(
-                                    ToolParameterSchema("session_id", "string", "蓝牙会话 ID", true),
-                                    ToolParameterSchema("text", "string", "要发送的 UTF-8 文本", false),
-                                    ToolParameterSchema("data_base64", "string", "要发送的 base64 字节", false),
-                                    ToolParameterSchema("max_bytes", "integer", "可选，最大读取字节数", false, "4096"),
-                                    ToolParameterSchema("timeout_ms", "integer", "可选，等待毫秒数", false, "3000")
-                                )
-                        ),
-                        ToolPrompt(
-                            name = "bluetooth_close",
-                            description = "关闭蓝牙 Classic、监听或 BLE 会话。",
-                            parametersStructured = listOf(ToolParameterSchema("session_id", "string", "蓝牙会话 ID", true))
-                        ),
-                        ToolPrompt(
-                            name = "bluetooth_ble_connect",
-                            description = "连接 BLE 设备。",
-                            parametersStructured =
-                                listOf(
-                                    ToolParameterSchema("address", "string", "蓝牙 MAC 地址", true),
-                                    ToolParameterSchema("auto_connect", "boolean", "可选，BLE autoConnect 标记", false, "false")
-                                )
-                        ),
-                        ToolPrompt(
-                            name = "bluetooth_ble_discover_services",
-                            description = "发现 BLE service 和 characteristic。",
-                            parametersStructured =
-                                listOf(
-                                    ToolParameterSchema("session_id", "string", "BLE 会话 ID", true),
-                                    ToolParameterSchema("timeout_ms", "integer", "可选，等待毫秒数", false, "10000")
-                                )
-                        ),
-                        ToolPrompt(
-                            name = "bluetooth_ble_read_characteristic",
-                            description = "读取 BLE characteristic。",
-                            parametersStructured =
-                                listOf(
-                                    ToolParameterSchema("session_id", "string", "BLE 会话 ID", true),
-                                    ToolParameterSchema("service_uuid", "string", "service UUID", true),
-                                    ToolParameterSchema("characteristic_uuid", "string", "characteristic UUID", true),
-                                    ToolParameterSchema("timeout_ms", "integer", "可选，等待毫秒数", false, "5000")
-                                )
-                        ),
-                        ToolPrompt(
-                            name = "bluetooth_ble_write_characteristic",
-                            description = "向 BLE characteristic 写入文本或 base64 字节。",
-                            parametersStructured =
-                                listOf(
-                                    ToolParameterSchema("session_id", "string", "BLE 会话 ID", true),
-                                    ToolParameterSchema("service_uuid", "string", "service UUID", true),
-                                    ToolParameterSchema("characteristic_uuid", "string", "characteristic UUID", true),
-                                    ToolParameterSchema("text", "string", "要写入的 UTF-8 文本", false),
-                                    ToolParameterSchema("data_base64", "string", "要写入的 base64 字节", false)
-                                )
-                        ),
-                        ToolPrompt(
-                            name = "bluetooth_ble_write_and_read_characteristic",
-                            description = "向 BLE characteristic 写入文本或 base64 字节并读取另一个 characteristic 响应。",
-                            parametersStructured =
-                                listOf(
-                                    ToolParameterSchema("session_id", "string", "BLE 会话 ID", true),
-                                    ToolParameterSchema("write_service_uuid", "string", "写入 service UUID", true),
-                                    ToolParameterSchema("write_characteristic_uuid", "string", "写入 characteristic UUID", true),
-                                    ToolParameterSchema("read_service_uuid", "string", "读取 service UUID", true),
-                                    ToolParameterSchema("read_characteristic_uuid", "string", "读取 characteristic UUID", true),
-                                    ToolParameterSchema("text", "string", "要写入的 UTF-8 文本", false),
-                                    ToolParameterSchema("data_base64", "string", "要写入的 base64 字节", false),
-                                    ToolParameterSchema("timeout_ms", "integer", "可选，等待毫秒数", false, "5000")
-                                )
-                        ),
-                        ToolPrompt(
-                            name = "bluetooth_ble_subscribe_characteristic",
-                            description = "订阅或取消订阅 BLE characteristic 通知。",
-                            parametersStructured =
-                                listOf(
-                                    ToolParameterSchema("session_id", "string", "BLE 会话 ID", true),
-                                    ToolParameterSchema("service_uuid", "string", "service UUID", true),
-                                    ToolParameterSchema("characteristic_uuid", "string", "characteristic UUID", true),
-                                    ToolParameterSchema("enable", "boolean", "可选，订阅状态", false, "true")
-                                )
-                        ),
-                        ToolPrompt(
-                            name = "bluetooth_ble_read_notifications",
-                            description = "读取已收到的 BLE 通知。",
-                            parametersStructured =
-                                listOf(
-                                    ToolParameterSchema("session_id", "string", "BLE 会话 ID", true),
-                                    ToolParameterSchema("limit", "integer", "可选，通知条数", false, "20")
-                                )
-                        )
-                    )
-            ),
-            SystemToolPromptCategory(
-                categoryName = "FFmpeg 工具",
-                tools =
-                    listOf(
-                        ToolPrompt(
-                            name = "ffmpeg_execute",
-                            description = "执行 FFmpeg 命令（仅填写参数，不要包含前缀 ffmpeg）。",
-                            parametersStructured =
-                                listOf(
-                                    ToolParameterSchema(
-                                        name = "command",
-                                        type = "string",
-                                        description = "仅填写 FFmpeg 命令参数，不要包含前缀 ffmpeg",
-                                        required = true
-                                    )
                                 )
                         ),
                         ToolPrompt(
