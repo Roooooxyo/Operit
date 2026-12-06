@@ -3137,8 +3137,11 @@ class EnhancedAIService private constructor(private val context: Context) {
             !alwaysListeningEnabled &&
             !externalHttpEnabled
         ) {
-            AppLogger.d(TAG, "应用不在前台，跳过启动 AIForegroundService")
-            return
+            // 旧逻辑在这里直接 return，导致“发完消息立刻切走”时前台服务根本没起来，
+            // 屏幕一熄灭 CPU 就休眠，流式响应和工具循环全卡住。
+            // 现在照常尝试拉起：服务已在运行时 startService 一定成功；
+            // 真被系统拦住也只是抛异常，下面的 catch 会记一笔，不影响正在跑的任务。
+            AppLogger.d(TAG, "应用不在前台，仍尝试拉起 AIForegroundService 以维持任务")
         }
         try {
             val updateIntent = Intent(context, AIForegroundService::class.java).apply {

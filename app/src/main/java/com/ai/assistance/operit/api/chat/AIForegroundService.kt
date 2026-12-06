@@ -17,6 +17,7 @@ import android.media.AudioRecordingConfiguration
 import android.media.MediaRecorder
 import android.net.Uri
 import android.os.Build
+import android.os.PowerManager
 import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
@@ -987,8 +988,52 @@ class AIForegroundService : Service() {
         }
     }
 
+    // ===== AI 任务 WakeLock：屏幕熄灭后不让 CPU 休眠，否则流式响应/工具循环会停在半空 =====
+    private var aiTaskWakeLock: PowerManager.WakeLock? = null
+
+    private fun acquireAiTaskWakeLock() {
+        try {
+            if (aiTaskWakeLock == null) {
+                val powerManager = getSystemService(Context.POWER_SERVICE) as? PowerManager
+                if (powerManager == null) {
+                    AppLogger.e(TAG, "获取 PowerManager 失败，跳过 WakeLock")
+                    return
+                }
+                aiTaskWakeLock = powerManager.newWakeLock(
+                    PowerManager.PARTIAL_WAKE_LOCK,
+                    "OperitApp:AiTaskWakeLock"
+                ).apply { setReferenceCounted(false) }
+            }
+            val lock = aiTaskWakeLock ?: return
+            if (!lock.isHeld) {
+                // 30 分钟兜底：正常会在 IDLE 时立即释放，这里只防泄漏耗电
+                lock.acquire(30 * 60 * 1000L)
+                AppLogger.d(TAG, "AI 任务 WakeLock 已获取（防屏幕熄灭休眠）")
+            }
+        } catch (e: Exception) {
+            AppLogger.e(TAG, "获取 AI 任务 WakeLock 失败: ${e.message}", e)
+        }
+    }
+
+    private fun releaseAiTaskWakeLock() {
+        try {
+            val lock = aiTaskWakeLock ?: return
+            if (lock.isHeld) {
+                lock.release()
+                AppLogger.d(TAG, "AI 任务 WakeLock 已释放")
+            }
+        } catch (e: Exception) {
+            AppLogger.e(TAG, "释放 AI 任务 WakeLock 失败: ${e.message}", e)
+        }
+    }
+
     private fun updateAiBusyState(isBusy: Boolean) {
         isAiBusy = isBusy
+        if (isBusy) {
+            acquireAiTaskWakeLock()
+        } else {
+            releaseAiTaskWakeLock()
+        }
         updateRuntimeTaskViewVisibility()
     }
 
@@ -1296,6 +1341,7 @@ class AIForegroundService : Service() {
         super.onDestroy()
         isRunning.set(false)
         updateAiBusyState(false)
+        releaseAiTaskWakeLock()
         hideKeepAliveOverlay()
         stopWakeMonitoring()
         AppLogger.d(TAG, "AI 前台服务已销毁。")
