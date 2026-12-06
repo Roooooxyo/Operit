@@ -2,6 +2,7 @@
 /* METADATA
 {
   "name": "search",
+  "enabledByDefault": true,
   "display_name": { "zh": "搜索（聚合）", "en": "Search (unified)" },
   "description": {
     "zh": "把 DuckDuckGo、Google、Tavily、智谱、必应/百度/搜狗/夸克聚合到 5 个工具里，用 provider / platform 参数切换。原有 API Key 环境变量全部保留。",

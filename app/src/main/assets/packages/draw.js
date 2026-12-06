@@ -2,6 +2,7 @@
 /* METADATA
 {
   "name": "draw",
+  "enabledByDefault": true,
   "display_name": { "zh": "AI 生图（聚合）", "en": "AI Image Generation (unified)" },
   "description": {
     "zh": "用一个 draw_image 工具调用 7 家生图服务（minimax / nanobanana / openai / qwen / siliconflow / spacexai / zhipu），通过 provider 参数切换。各家的提示词、尺寸、参考图等参数原样透传。",
