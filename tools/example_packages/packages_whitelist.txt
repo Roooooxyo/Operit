@@ -1,5 +1,4 @@
 12306.js
-automatic_ui_base.js
 automatic_ui_subagent.js
 code_runner.js
 crossref.js
@@ -25,7 +24,6 @@ openai_draw.js
 operit_editor.js
 context_limiter_c
 windows_control
-floating_window_demo
 zhipu_draw.js
 zhipu_search.js
 linux_ssh
