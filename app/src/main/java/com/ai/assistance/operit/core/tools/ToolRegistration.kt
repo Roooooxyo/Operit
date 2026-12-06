@@ -269,6 +269,8 @@ fun registerAllTools(handler: AIToolHandler, context: Context) {
     // ================= 合并工具：shell / browser / bluetooth / music =================
     // 不重写执行逻辑，只做一层分发：把 (工具, action) 映射回原有执行器，
     // 旧工具名保留可调用，提示词里只暴露合并后的四个。
+    fun unifiedUseEnglish(): Boolean = !LocaleUtils.usesChineseContent(context)
+
     fun unifiedParam(tool: AITool, name: String): String? =
         tool.parameters.firstOrNull { it.name == name }?.value
 
@@ -299,15 +301,15 @@ fun registerAllTools(handler: AIToolHandler, context: Context) {
                     "exec" -> {
                         val sessionId = unifiedParam(tool, "session_id")
                         if (sessionId.isNullOrBlank()) {
-                            dispatchUnified("execute_hidden_terminal_command", tool, drop, useEnglish)
+                            dispatchUnified("execute_hidden_terminal_command", tool, drop, unifiedUseEnglish())
                         } else {
-                            dispatchUnified("execute_in_terminal_session", tool, drop, useEnglish)
+                            dispatchUnified("execute_in_terminal_session", tool, drop, unifiedUseEnglish())
                         }
                     }
-                    "create" -> dispatchUnified("create_terminal_session", tool, drop, useEnglish)
-                    "input" -> dispatchUnified("input_in_terminal_session", tool, drop, useEnglish)
-                    "screen" -> dispatchUnified("get_terminal_session_screen", tool, drop, useEnglish)
-                    "close" -> dispatchUnified("close_terminal_session", tool, drop, useEnglish)
+                    "create" -> dispatchUnified("create_terminal_session", tool, drop, unifiedUseEnglish())
+                    "input" -> dispatchUnified("input_in_terminal_session", tool, drop, unifiedUseEnglish())
+                    "screen" -> dispatchUnified("get_terminal_session_screen", tool, drop, unifiedUseEnglish())
+                    "close" -> dispatchUnified("close_terminal_session", tool, drop, unifiedUseEnglish())
                     else -> ToolResult(
                         toolName = tool.name,
                         success = false,
@@ -316,7 +318,7 @@ fun registerAllTools(handler: AIToolHandler, context: Context) {
                     )
                 }
             } else {
-                dispatchUnified("execute_shell", tool, drop, useEnglish)
+                dispatchUnified("execute_shell", tool, drop, unifiedUseEnglish())
             }
         }
     )
@@ -329,7 +331,7 @@ fun registerAllTools(handler: AIToolHandler, context: Context) {
         executor = { tool ->
             val action = unifiedParam(tool, "action")?.lowercase().orEmpty().ifBlank { "snapshot" }
             val target = if (action == "tabs") "browser_tabs" else "browser_$action"
-            dispatchUnified(target, tool, setOf("action"), useEnglish)
+            dispatchUnified(target, tool, setOf("action"), unifiedUseEnglish())
         }
     )
 
@@ -369,7 +371,7 @@ fun registerAllTools(handler: AIToolHandler, context: Context) {
                     error = "bluetooth: unknown action '$action'"
                 )
             } else {
-                dispatchUnified(target, tool, setOf("action"), useEnglish)
+                dispatchUnified(target, tool, setOf("action"), unifiedUseEnglish())
             }
         }
     )
@@ -382,7 +384,7 @@ fun registerAllTools(handler: AIToolHandler, context: Context) {
         executor = { tool ->
             val action = unifiedParam(tool, "action")?.lowercase().orEmpty().ifBlank { "status" }
             val target = if (action == "volume") "music_set_volume" else "music_$action"
-            dispatchUnified(target, tool, setOf("action"), useEnglish)
+            dispatchUnified(target, tool, setOf("action"), unifiedUseEnglish())
         }
     )
 
