@@ -4,7 +4,7 @@
   "name": "draw",
   "display_name": { "zh": "AI 生图（聚合）", "en": "AI Image Generation (unified)" },
   "description": {
-    "zh": "用一个 draw_image 工具调用 7 家生图服务（minimax / nanobanana / openai / qwen / siliconflow / spacexai / zhipu），通过 provider 参数切换。各家的提示词、尺寸、参考图等参数原样透传。",
+    "zh": "只需为你要用的 provider 填一个 Key（不再要求全部）。用一个 draw_image 工具调用 7 家生图服务（minimax / nanobanana / openai / qwen / siliconflow / spacexai / zhipu），通过 provider 参数切换。各家的提示词、尺寸、参考图等参数原样透传。",
     "en": "One draw_image tool for 7 image providers (minimax / nanobanana / openai / qwen / siliconflow / spacexai / zhipu), selected by the provider argument. Provider-specific parameters are passed through verbatim."
   },
   "env": [
@@ -14,7 +14,7 @@
       "zh": "MiniMax API Key（必填）",
       "en": "MiniMax API key (required)"
     },
-    "required": true
+    "required": false
   },
   {
     "name": "MINIMAX_API_BASE_URL",
@@ -62,7 +62,7 @@
       "zh": "OpenAI API Key（必填）",
       "en": "OpenAI API key (required)"
     },
-    "required": true
+    "required": false
   },
   {
     "name": "OPENAI_API_BASE_URL",
@@ -86,7 +86,7 @@
       "zh": "DashScope API Key（必填）",
       "en": "DashScope API key (required)"
     },
-    "required": true
+    "required": false
   },
   {
     "name": "DASHSCOPE_API_BASE_URL",
@@ -118,7 +118,7 @@
       "zh": "SiliconFlow API Key（必填）",
       "en": "SiliconFlow API key (required)"
     },
-    "required": true
+    "required": false
   },
   {
     "name": "SILICONFLOW_API_BASE_URL",
@@ -150,7 +150,7 @@
       "zh": "SpaceXAI API Key（必填）",
       "en": "SpaceXAI API key (required)"
     },
-    "required": true
+    "required": false
   },
   {
     "name": "XAI_API_BASE_URL",
@@ -182,7 +182,7 @@
       "zh": "智谱API Key（必填）",
       "en": "Zhipu API key (required)"
     },
-    "required": true
+    "required": false
   },
   {
     "name": "ZHIPU_IMAGE_MODEL",
@@ -202,8 +202,8 @@
         "en": "Generate an image with the selected provider, save it locally and return a Markdown image reference."
       },
       "parameters": [
-        { "name": "provider", "description": { "zh": "生图服务：minimax / nanobanana / openai / qwen / siliconflow / spacexai / zhipu", "en": "Provider: minimax / nanobanana / openai / qwen / siliconflow / spacexai / zhipu" }, "type": "string", "required": true },
-        { "name": "prompt", "description": { "zh": "绘图提示词", "en": "Image prompt" }, "type": "string", "required": true },
+        { "name": "provider", "description": { "zh": "生图服务：minimax / nanobanana / openai / qwen / siliconflow / spacexai / zhipu", "en": "Provider: minimax / nanobanana / openai / qwen / siliconflow / spacexai / zhipu" }, "type": "string", "required": false },
+        { "name": "prompt", "description": { "zh": "绘图提示词", "en": "Image prompt" }, "type": "string", "required": false },
         { "name": "model", "description": { "zh": "可选，覆盖默认模型", "en": "Optional model override" }, "type": "string", "required": false },
         { "name": "size", "description": { "zh": "可选，图片尺寸，如 1024x1024", "en": "Optional size, e.g. 1024x1024" }, "type": "string", "required": false },
         { "name": "image", "description": { "zh": "可选，参考图路径或 URL（支持的 provider 才生效）", "en": "Optional reference image path or URL (only for providers that support it)" }, "type": "string", "required": false }
