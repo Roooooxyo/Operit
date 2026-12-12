@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "toolpkg_id": "com.operit.antigravity_provider",
+  "version": "0.1.0",
+  "api_version": "1.0.1",
+  "main": "dist/main.js",
+  "display_name": {
+    "zh": "Antigravity 供应商",
+    "en": "Antigravity Provider"
+  },
+  "description": {
+    "zh": "把 Google Antigravity（Cloud Code Assist）的 OAuth 登录与 Gemini 模型接入 Operit，作为可选的 apiProviderType 使用。",
+    "en": "Brings Google Antigravity (Cloud Code Assist) OAuth login and Gemini models into Operit as a selectable apiProviderType."
+  },
+  "enabled_by_default": false,
+  "subpackages": []
+}
