@@ -24,3 +24,4 @@ worldbook
 qqbot
 thinking_guidance
 plan_mode
+antigravity_provider
