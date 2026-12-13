@@ -214,7 +214,16 @@ jobs:
         run: |
           set -euo pipefail
           case "$EVENT_NAME" in
-            push) gradle_task=assembleDebug ;;
+            push)
+              # push 触发默认 assembleDebug；若 commit message 含 [nightly] 则构建 nightly，
+              # 用于在 Actions dispatch 被关闭时仍能出 nightly 包。
+              COMMIT_MSG=$(git log -1 --pretty=%B || true)
+              if printf '%s' "$COMMIT_MSG" | grep -q '\[nightly\]'; then
+                gradle_task=":app:assembleNightly"
+              else
+                gradle_task=assembleDebug
+              fi
+              ;;
             workflow_dispatch) gradle_task="$DISPATCH_GRADLE_TASK" ;;
             *) echo "Unsupported workflow event: $EVENT_NAME" >&2; exit 2 ;;
           esac
