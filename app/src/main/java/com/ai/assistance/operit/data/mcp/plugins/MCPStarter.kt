@@ -11,6 +11,7 @@ import com.ai.assistance.operit.data.mcp.McpStdioConfigResolver
 import com.ai.assistance.operit.core.tools.system.Terminal
 import com.google.gson.Gson
 import com.google.gson.JsonParser
+import com.google.gson.reflect.TypeToken
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -1027,7 +1028,8 @@ class MCPStarter(private val context: Context) {
         if (configJson.isBlank()) return null
 
         try {
-            return Gson().fromJson(configJson, MCPLocalServer.MCPConfig::class.java)
+            val type = object : TypeToken<MCPLocalServer.MCPConfig>() {}.type
+            return Gson().fromJson<MCPLocalServer.MCPConfig>(configJson, type)
         } catch (e: Exception) {
             AppLogger.e(TAG, "解析配置JSON失败", e)
             return null

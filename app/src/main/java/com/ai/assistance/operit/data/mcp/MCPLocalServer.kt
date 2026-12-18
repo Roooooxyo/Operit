@@ -102,6 +102,12 @@ class MCPLocalServer private constructor(private val context: Context) {
         .setPrettyPrinting()
         .create()
 
+    // 带完整泛型信息的 MCPConfig 类型。用 Class 反射时 Gson 无法得知
+    // pluginMetadata 的值类型，会把值反序列化成 LinkedTreeMap，
+    // 后续当 PluginMetadata 使用时抛 ClassCastException。
+    private val mcpConfigType: java.lang.reflect.Type =
+        object : TypeToken<MCPConfig>() {}.type
+
     init {
         // 初始化时加载所有配置
         loadAllConfigurations()
@@ -242,7 +248,7 @@ class MCPLocalServer private constructor(private val context: Context) {
             // 加载MCP配置
             if (mcpConfigFile.exists()) {
                 val configJson = mcpConfigFile.readText()
-                val rawConfig = gson.fromJson(configJson, MCPConfig::class.java) ?: MCPConfig()
+                val rawConfig = gson.fromJson<MCPConfig>(configJson, mcpConfigType) ?: MCPConfig()
                 val sanitizedConfig = sanitizeMCPConfig(rawConfig, "loadAllConfigurations")
                 
                 // 自动为 mcpServers 中存在但 pluginMetadata 中缺失的服务器创建默认元数据
@@ -1083,7 +1089,7 @@ class MCPLocalServer private constructor(private val context: Context) {
         return try {
             // 先尝试解析为完整的MCPConfig（getPluginConfig返回的格式）
             val parsedServerConfig = try {
-                val fullConfig = gson.fromJson(config, MCPConfig::class.java)
+                val fullConfig = gson.fromJson<MCPConfig>(config, mcpConfigType)
                 // 如果包含mcpServers且有对应的pluginId，使用该配置
                 fullConfig.mcpServers[pluginId] ?: throw Exception("No server config found for $pluginId")
             } catch (e: Exception) {
@@ -1131,7 +1137,7 @@ class MCPLocalServer private constructor(private val context: Context) {
             
             importData["mcpConfig"]?.let { config ->
                 val configJson = gson.toJson(config)
-                val rawMcpConfig = gson.fromJson(configJson, MCPConfig::class.java) ?: MCPConfig()
+                val rawMcpConfig = gson.fromJson<MCPConfig>(configJson, mcpConfigType) ?: MCPConfig()
                 val sanitizedConfig = sanitizeMCPConfig(rawMcpConfig, "importConfigFromJson")
                 _mcpConfig.value = autoFillMissingMetadata(sanitizedConfig.config)
                 saveMCPConfig()
