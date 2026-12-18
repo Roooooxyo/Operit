@@ -12,9 +12,15 @@ import com.ai.assistance.operit.data.mcp.plugins.MCPStarter
 import com.ai.assistance.operit.data.model.AITool
 import com.ai.assistance.operit.data.model.ToolParameter
 import com.ai.assistance.operit.util.OperitPaths
-import com.google.gson.Gson
 import com.google.gson.annotations.SerializedName
-import com.google.gson.reflect.TypeToken
+import kotlinx.serialization.builtins.MapSerializer
+import kotlinx.serialization.builtins.serializer
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.decodeFromJsonElement
+import kotlinx.serialization.json.encodeToJsonElement
+import kotlinx.serialization.json.jsonObject
 import java.io.File
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -97,16 +103,18 @@ class MCPLocalServer private constructor(private val context: Context) {
     private val _serverStatus = MutableStateFlow<Map<String, ServerStatus>>(emptyMap())
     val serverStatus: StateFlow<Map<String, ServerStatus>> = _serverStatus.asStateFlow()
 
-    // Gson实例 - 使用格式化输出
-    private val gson = com.google.gson.GsonBuilder()
-        .setPrettyPrinting()
-        .create()
-
-    // 带完整泛型信息的 MCPConfig 类型。用 Class 反射时 Gson 无法得知
-    // pluginMetadata 的值类型，会把值反序列化成 LinkedTreeMap，
-    // 后续当 PluginMetadata 使用时抛 ClassCastException。
-    private val mcpConfigType: java.lang.reflect.Type =
-        object : TypeToken<MCPConfig>() {}.type
+    // JSON 读写用 kotlinx.serialization：这些数据类都标了 @Serializable，
+    // 序列化器由编译器生成，不依赖反射；R8 混淆后也不会丢字段名或泛型。
+    // （Gson 反射方案在 R8 下 @SerializedName 与字段泛型签名都会被裁掉，
+    // 曾导致 pluginMetadata 的值变成 LinkedTreeMap 并抛 ClassCastException。）
+    private val mcpJson = Json {
+        prettyPrint = true
+        ignoreUnknownKeys = true
+        isLenient = true
+    }
+    private val mcpConfigSerializer = MCPConfig.serializer()
+    private val serverStatusMapSerializer =
+        MapSerializer(String.serializer(), ServerStatus.serializer())
 
     init {
         // 初始化时加载所有配置
@@ -248,7 +256,12 @@ class MCPLocalServer private constructor(private val context: Context) {
             // 加载MCP配置
             if (mcpConfigFile.exists()) {
                 val configJson = mcpConfigFile.readText()
-                val rawConfig = gson.fromJson<MCPConfig>(configJson, mcpConfigType) ?: MCPConfig()
+                val rawConfig = try {
+                    mcpJson.decodeFromString(mcpConfigSerializer, configJson)
+                } catch (e: Exception) {
+                    AppLogger.e(TAG, "MCP配置解析失败，回退到空配置", e)
+                    MCPConfig()
+                }
                 val sanitizedConfig = sanitizeMCPConfig(rawConfig, "loadAllConfigurations")
                 
                 // 自动为 mcpServers 中存在但 pluginMetadata 中缺失的服务器创建默认元数据
@@ -275,8 +288,12 @@ class MCPLocalServer private constructor(private val context: Context) {
             if (serverStatusFile.exists()) {
                 val statusJson = serverStatusFile.readText()
                 val hasLegacyActiveField = statusJson.contains("\"active\"")
-                val typeToken = object : TypeToken<Map<String, ServerStatus>>() {}.type
-                val status = gson.fromJson<Map<String, ServerStatus>>(statusJson, typeToken) ?: emptyMap()
+                val status = try {
+                    mcpJson.decodeFromString(serverStatusMapSerializer, statusJson)
+                } catch (e: Exception) {
+                    AppLogger.e(TAG, "服务器状态解析失败，回退到空状态", e)
+                    emptyMap()
+                }
                 _serverStatus.value = status
                 if (hasLegacyActiveField) {
                     coroutineScope.launch {
@@ -515,7 +532,7 @@ class MCPLocalServer private constructor(private val context: Context) {
      */
     suspend fun saveMCPConfig() {
         try {
-            val configJson = gson.toJson(_mcpConfig.value)
+            val configJson = mcpJson.encodeToString(mcpConfigSerializer, _mcpConfig.value)
             mcpConfigFile.writeText(configJson)
             AppLogger.d(TAG, "MCP配置已保存")
         } catch (e: Exception) {
@@ -528,7 +545,7 @@ class MCPLocalServer private constructor(private val context: Context) {
      */
     suspend fun saveServerStatus() {
         try {
-            val statusJson = gson.toJson(_serverStatus.value)
+            val statusJson = mcpJson.encodeToString(serverStatusMapSerializer, _serverStatus.value)
             serverStatusFile.writeText(statusJson)
             AppLogger.d(TAG, "服务器状态已保存")
         } catch (e: Exception) {
@@ -1072,9 +1089,9 @@ class MCPLocalServer private constructor(private val context: Context) {
             val configForOnePlugin = MCPConfig(
                 mcpServers = mutableMapOf(pluginId to serverConfig)
             )
-            gson.toJson(configForOnePlugin)
+            mcpJson.encodeToString(mcpConfigSerializer, configForOnePlugin)
         } else {
-            gson.toJson(MCPConfig())
+            mcpJson.encodeToString(mcpConfigSerializer, MCPConfig())
         }
     }
 
@@ -1089,12 +1106,12 @@ class MCPLocalServer private constructor(private val context: Context) {
         return try {
             // 先尝试解析为完整的MCPConfig（getPluginConfig返回的格式）
             val parsedServerConfig = try {
-                val fullConfig = gson.fromJson<MCPConfig>(config, mcpConfigType)
+                val fullConfig = mcpJson.decodeFromString(mcpConfigSerializer, config)
                 // 如果包含mcpServers且有对应的pluginId，使用该配置
                 fullConfig.mcpServers[pluginId] ?: throw Exception("No server config found for $pluginId")
             } catch (e: Exception) {
                 // 如果失败，尝试直接解析为ServerConfig
-                gson.fromJson(config, MCPConfig.ServerConfig::class.java) ?: return false
+                mcpJson.decodeFromString(MCPConfig.ServerConfig.serializer(), config)
             }
             val serverConfig = sanitizeServerConfig(pluginId, parsedServerConfig, "savePluginConfig")
                 ?: return false
@@ -1118,13 +1135,15 @@ class MCPLocalServer private constructor(private val context: Context) {
      * 导出配置为JSON字符串
      */
     fun exportConfigAsJson(): String {
-        val exportData = mapOf(
-            "mcpConfig" to _mcpConfig.value,
-            "serverStatus" to _serverStatus.value,
-            "exportTime" to System.currentTimeMillis(),
-            "version" to "1.0"
+        val exportData = JsonObject(
+            mapOf(
+                "mcpConfig" to mcpJson.encodeToJsonElement(mcpConfigSerializer, _mcpConfig.value),
+                "serverStatus" to mcpJson.encodeToJsonElement(serverStatusMapSerializer, _serverStatus.value),
+                "exportTime" to JsonPrimitive(System.currentTimeMillis()),
+                "version" to JsonPrimitive("1.0")
+            )
         )
-        return gson.toJson(exportData)
+        return mcpJson.encodeToString(JsonObject.serializer(), exportData)
     }
 
     /**
@@ -1132,22 +1151,17 @@ class MCPLocalServer private constructor(private val context: Context) {
      */
     suspend fun importConfigFromJson(json: String): Boolean {
         return try {
-            val typeToken = object : TypeToken<Map<String, Any>>() {}.type
-            val importData = gson.fromJson<Map<String, Any>>(json, typeToken)
-            
-            importData["mcpConfig"]?.let { config ->
-                val configJson = gson.toJson(config)
-                val rawMcpConfig = gson.fromJson<MCPConfig>(configJson, mcpConfigType) ?: MCPConfig()
+            val importData = mcpJson.parseToJsonElement(json).jsonObject
+
+            importData["mcpConfig"]?.let { configEl ->
+                val rawMcpConfig = mcpJson.decodeFromJsonElement(mcpConfigSerializer, configEl)
                 val sanitizedConfig = sanitizeMCPConfig(rawMcpConfig, "importConfigFromJson")
                 _mcpConfig.value = autoFillMissingMetadata(sanitizedConfig.config)
                 saveMCPConfig()
             }
-            
-            importData["serverStatus"]?.let { status ->
-                val statusJson = gson.toJson(status)
-                val typeToken3 = object : TypeToken<Map<String, ServerStatus>>() {}.type
-                val serverStatus = gson.fromJson<Map<String, ServerStatus>>(statusJson, typeToken3)
-                _serverStatus.value = serverStatus
+
+            importData["serverStatus"]?.let { statusEl ->
+                _serverStatus.value = mcpJson.decodeFromJsonElement(serverStatusMapSerializer, statusEl)
                 saveServerStatus()
             }
             
