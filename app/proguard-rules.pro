@@ -42,6 +42,15 @@
 
 # 保留泛型签名与注解，序列化与反射反推类型时需要
 -keepattributes Signature,InnerClasses,EnclosingMethod,*Annotation*
+# Gson TypeToken 靠匿名子类保留泛型（如 object : TypeToken<MCPConfig>() {}）。
+# R8 会合并匿名子类或抹掉它的泛型签名，导致 Gson 在 TypeToken 构造时
+# 抛 IllegalStateException: TypeToken must be created with a type argument
+-keep class com.google.gson.reflect.TypeToken { *; }
+-keep class * extends com.google.gson.reflect.TypeToken { <init>(); }
+-keepclassmembers class * extends com.google.gson.reflect.TypeToken {
+    <init>();
+}
+
 
 # --- JNI 按方法名回调，R8 改名后 native 侧会抛 NoSuchMethodError ---
 # QuickJS 宿主桥：C++ 用 GetMethodID 查找 onCall(String, String)String
